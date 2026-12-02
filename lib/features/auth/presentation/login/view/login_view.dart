@@ -5,9 +5,11 @@ import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:estehlaky/core/ui/app_colors.dart';
 import 'package:estehlaky/core/utils/app_gradient_button.dart';
 import 'package:estehlaky/core/utils/custom_text_field.dart';
+import 'package:estehlaky/core/utils/language_toggle_switch.dart';
 import 'package:estehlaky/features/auth/presentation/login/cubit/login_cubit.dart';
 import 'package:estehlaky/features/auth/presentation/login/cubit/login_state.dart';
 import 'package:estehlaky/features/auth/presentation/login/view/widgets/top_left_wave_painter.dart';
+import 'package:estehlaky/shared/settings/language_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,6 +35,7 @@ class _LoginViewState extends State<LoginView> {
     super.dispose();
   }
 
+  // Login Function
   void _login() {
     final identifier = _identifierController.text.trim();
     final password = _passwordController.text;
@@ -68,6 +71,7 @@ class _LoginViewState extends State<LoginView> {
 
     return BlocConsumer<LoginCubit, LoginState>(
       listenWhen: (previous, current) => previous.login != current.login,
+
       listener: (context, state) {
         final errorMessage = state.login.errorMessage;
 
@@ -81,6 +85,7 @@ class _LoginViewState extends State<LoginView> {
           context.go(AppRoutes.home);
         }
       },
+
       builder: (context, state) {
         final isLoading = state.login.isLoading;
 
@@ -101,22 +106,26 @@ class _LoginViewState extends State<LoginView> {
                 builder: (context, constraints) {
                   final screenWidth = constraints.maxWidth;
 
+                  // Responsive horizontal padding
                   final horizontalPadding = screenWidth < 360
                       ? 18.0
                       : screenWidth < 600
                       ? 28.0
                       : 40.0;
 
+                  // Limit form width on tablets / large screens
                   final contentWidth = screenWidth > 600
                       ? 500.0
                       : screenWidth - (horizontalPadding * 2);
 
+                  // Responsive logo size
                   final logoSize = screenWidth < 360
                       ? 90.0
                       : screenWidth < 600
                       ? 105.0
                       : 120.0;
 
+                  // Responsive spacing
                   final topSpacing = screenWidth < 360
                       ? 24.0
                       : screenWidth < 600
@@ -207,9 +216,9 @@ class _LoginViewState extends State<LoginView> {
                             // Email / Phone
                             CustomTextField(
                               controller: _identifierController,
-                              hintText: 'Email or phone number',
+                              hintText: localization.emailOrPhone,
                               icon: Icons.person_outline,
-                              keyboardType: TextInputType.emailAddress,
+                              keyboardType: TextInputType.text,
                             ),
 
                             const SizedBox(height: 16),
@@ -228,7 +237,9 @@ class _LoginViewState extends State<LoginView> {
                             Align(
                               alignment: AlignmentDirectional.center,
                               child: TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  context.push(AppRoutes.verifyOtpView);
+                                },
                                 style: TextButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
@@ -327,7 +338,9 @@ class _LoginViewState extends State<LoginView> {
 
                             // Create account
                             GestureDetector(
-                              onTap: () {},
+                              onTap: () {
+                                context.push(AppRoutes.signUp);
+                              },
                               child: RichText(
                                 textAlign: TextAlign.center,
                                 text: TextSpan(
@@ -360,6 +373,20 @@ class _LoginViewState extends State<LoginView> {
                     ),
                   );
                 },
+              ),
+
+              // Language switch
+              Positioned(
+                top: 35,
+                right: 20,
+                child: LanguageToggleSwitch(
+                  isArabic: locale.languageCode == 'ar',
+                  onChanged: (bool isArabic) {
+                    context.read<LanguageCubit>().changeLanguage(
+                      isArabic ? 'ar' : 'en',
+                    );
+                  },
+                ),
               ),
             ],
           ),
