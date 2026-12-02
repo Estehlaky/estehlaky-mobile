@@ -57,7 +57,8 @@
   "setPassword": "Set Password",
    "registrationSuccess": "Registration Successful!",
   "enjoyEstehlakyFeatures": "You can now enjoy all the features of Estehlaky",
-  "goToDashboard": "Go to Dashboard"
+  "goToDashboard": "Go to Dashboard",
+  "emailOrPhone": "Email or phone number"
 
 
 }

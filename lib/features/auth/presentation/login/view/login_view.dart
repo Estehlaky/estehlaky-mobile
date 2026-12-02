@@ -6,6 +6,8 @@ import 'package:estehlaky/core/ui/app_colors.dart';
 import 'package:estehlaky/core/utils/app_gradient_button.dart';
 import 'package:estehlaky/core/utils/custom_text_field.dart';
 import 'package:estehlaky/core/utils/language_toggle_switch.dart';
+import 'package:estehlaky/features/auth/presentation/login/cubit/login_cubit.dart';
+import 'package:estehlaky/features/auth/presentation/login/cubit/login_state.dart';
 import 'package:estehlaky/features/auth/presentation/login/view/widgets/top_left_wave_painter.dart';
 import 'package:estehlaky/shared/settings/language_cubit.dart';
 import 'package:flutter/material.dart';
@@ -22,14 +24,39 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _identifierController = TextEditingController();
+
   final TextEditingController _passwordController = TextEditingController();
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  // Login Function
+  void _login() {
+    final identifier = _identifierController.text.trim();
+    final password = _passwordController.text;
+
+    if (identifier.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter your email/phone and password.'),
+        ),
+      );
+      return;
+    }
+
+    // Determine whether the identifier is an email or phone number.
+    final isEmail = identifier.contains('@');
+
+    context.read<LoginCubit>().login(
+      email: isEmail ? identifier : null,
+      phone: isEmail ? null : identifier,
+      password: password,
+    );
   }
 
   @override
@@ -42,297 +69,329 @@ class _LoginViewState extends State<LoginView> {
     final colors = theme.colorScheme;
     final size = MediaQuery.sizeOf(context);
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          // Background wave
-          Positioned(
-            top: 0,
-            left: 0,
-            child: CustomPaint(
-              size: Size(size.width * 0.45, size.height * 0.16),
-              painter: TopLeftWavePainter(),
-            ),
-          ),
+    return BlocConsumer<LoginCubit, LoginState>(
+      listenWhen: (previous, current) => previous.login != current.login,
 
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final screenWidth = constraints.maxWidth;
+      listener: (context, state) {
+        final errorMessage = state.login.errorMessage;
 
-              // Responsive horizontal padding
-              final horizontalPadding = screenWidth < 360
-                  ? 18.0
-                  : screenWidth < 600
-                  ? 28.0
-                  : 40.0;
+        if (errorMessage != null) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(errorMessage)));
+        }
 
-              // Limit form width on tablets / large screens
-              final contentWidth = screenWidth > 600
-                  ? 500.0
-                  : screenWidth - (horizontalPadding * 2);
+        if (!state.login.isLoading && state.login.data != null) {
+          context.go(AppRoutes.home);
+        }
+      },
 
-              // Responsive logo size
-              final logoSize = screenWidth < 360
-                  ? 90.0
-                  : screenWidth < 600
-                  ? 105.0
-                  : 120.0;
+      builder: (context, state) {
+        final isLoading = state.login.isLoading;
 
-              // Responsive spacing
-              final topSpacing = screenWidth < 360
-                  ? 24.0
-                  : screenWidth < 600
-                  ? 32.0
-                  : 48.0;
-
-              return SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.symmetric(
-                  horizontal: horizontalPadding,
-                  vertical: 20,
+        return Scaffold(
+          body: Stack(
+            children: [
+              // Background wave
+              Positioned(
+                top: 0,
+                left: 0,
+                child: CustomPaint(
+                  size: Size(size.width * 0.45, size.height * 0.16),
+                  painter: TopLeftWavePainter(),
                 ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: contentWidth),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SizedBox(height: topSpacing),
+              ),
 
-                        // Logo
-                        SizedBox(
-                          width: logoSize,
-                          height: logoSize,
-                          child: Image.asset(
-                            AppImages.estehlakyLogo,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final screenWidth = constraints.maxWidth;
 
-                        SizedBox(height: screenWidth < 600 ? 10 : 14),
+                  // Responsive horizontal padding
+                  final horizontalPadding = screenWidth < 360
+                      ? 18.0
+                      : screenWidth < 600
+                      ? 28.0
+                      : 40.0;
 
-                        // App name
-                        Text(
-                          localization.appName,
-                          textAlign: TextAlign.center,
-                          style: AppStyles.style(
-                            locale: locale,
-                            fontSize: screenWidth < 360
-                                ? AppStyles.s32
-                                : screenWidth < 600
-                                ? AppStyles.s37
-                                : AppStyles.s38,
-                            fontWeight: AppStyles.extraBold,
-                            color: colors.onSurface,
-                          ),
-                        ),
+                  // Limit form width on tablets / large screens
+                  final contentWidth = screenWidth > 600
+                      ? 500.0
+                      : screenWidth - (horizontalPadding * 2);
 
-                        const SizedBox(height: 6),
+                  // Responsive logo size
+                  final logoSize = screenWidth < 360
+                      ? 90.0
+                      : screenWidth < 600
+                      ? 105.0
+                      : 120.0;
 
-                        // Subtitle
-                        Text(
-                          localization.electricityUnderstood,
-                          textAlign: TextAlign.center,
-                          style: AppStyles.style(
-                            locale: locale,
-                            fontSize: screenWidth < 360
-                                ? AppStyles.s20
-                                : screenWidth < 600
-                                ? AppStyles.s25
-                                : AppStyles.s28,
-                            fontWeight: AppStyles.bold,
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
+                  // Responsive spacing
+                  final topSpacing = screenWidth < 360
+                      ? 24.0
+                      : screenWidth < 600
+                      ? 32.0
+                      : 48.0;
 
-                        SizedBox(height: screenWidth < 600 ? 24 : 32),
-
-                        // Welcome
-                        Text(
-                          localization.welcomeBack,
-                          textAlign: TextAlign.center,
-                          style: AppStyles.style(
-                            locale: locale,
-                            fontSize: screenWidth < 360
-                                ? AppStyles.s21
-                                : screenWidth < 600
-                                ? AppStyles.s25
-                                : AppStyles.s28,
-                            fontWeight: AppStyles.extraBold,
-                            color: colors.onSurface,
-                          ),
-                        ),
-
-                        SizedBox(height: screenWidth < 600 ? 20 : 26),
-
-                        // Phone
-                        CustomTextField(
-                          controller: _phoneController,
-                          hintText: localization.phoneNumber,
-                          icon: Icons.phone,
-                          keyboardType: TextInputType.phone,
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        // Password
-                        CustomTextField(
-                          controller: _passwordController,
-                          hintText: localization.password,
-                          icon: Icons.lock,
-                          isPassword: true,
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // Forgot password
-                        Align(
-                          alignment: AlignmentDirectional.center,
-                          child: TextButton(
-                            onPressed: () {
-                              context.push(AppRoutes.verifyOtpView);
-                            },
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                            ),
-                            child: Text(
-                              localization.forgotPassword,
-                              style: AppStyles.style(
-                                locale: locale,
-                                fontSize: AppStyles.s14,
-                                fontWeight: AppStyles.bold,
-                                color: colors.onSurface,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // Sign in
-                        AppGradientButton(
-                          text: localization.signIn,
-                          onPressed: () {},
-                        ),
-
-                        SizedBox(height: screenWidth < 600 ? 20 : 26),
-
-                        // Or divider
-                        Row(
+                  return SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: horizontalPadding,
+                      vertical: 20,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: contentWidth),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Expanded(
-                              child: Divider(
-                                color: colors.outlineVariant.withValues(
-                                  alpha: 0.3,
-                                ),
-                                thickness: 1,
+                            SizedBox(height: topSpacing),
+
+                            // Logo
+                            SizedBox(
+                              width: logoSize,
+                              height: logoSize,
+                              child: Image.asset(
+                                AppImages.estehlakyLogo,
+                                fit: BoxFit.contain,
                               ),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                              ),
-                              child: Text(
-                                localization.or,
-                                style: AppStyles.style(
-                                  locale: locale,
-                                  fontSize: AppStyles.s14,
-                                  fontWeight: AppStyles.regular,
-                                  color: colors.onSurface,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Divider(
-                                color: colors.outlineVariant.withValues(
-                                  alpha: 0.3,
-                                ),
-                                thickness: 1,
-                              ),
-                            ),
-                          ],
-                        ),
 
-                        const SizedBox(height: 20),
+                            SizedBox(height: screenWidth < 600 ? 10 : 14),
 
-                        // Google sign in
-                        GestureDetector(
-                          onTap: () {},
-                          child: Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.symmetric(vertical: 6),
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              border: Border.all(color: AppColors.blueC6D4E5),
-                              borderRadius: BorderRadius.circular(22),
-                            ),
-                            child: SvgPicture.asset(
-                              AppImages.googleSvg,
-                              fit: BoxFit.scaleDown,
-                              height: 28,
-                              width: 28,
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(height: screenWidth < 600 ? 22 : 28),
-
-                        // Create account
-                        GestureDetector(
-                          onTap: () {
-                            context.push(AppRoutes.signUp);
-                          },
-                          child: RichText(
-                            textAlign: TextAlign.center,
-                            text: TextSpan(
+                            // App name
+                            Text(
+                              localization.appName,
+                              textAlign: TextAlign.center,
                               style: AppStyles.style(
                                 locale: locale,
-                                fontSize: AppStyles.s14,
-                                fontWeight: AppStyles.bold,
+                                fontSize: screenWidth < 360
+                                    ? AppStyles.s32
+                                    : screenWidth < 600
+                                    ? AppStyles.s37
+                                    : AppStyles.s38,
+                                fontWeight: AppStyles.extraBold,
                                 color: colors.onSurface,
                               ),
-                              children: [
-                                TextSpan(text: '${localization.newHere} '),
-                                TextSpan(
-                                  text: localization.createAccount,
+                            ),
+
+                            const SizedBox(height: 6),
+
+                            // Subtitle
+                            Text(
+                              localization.electricityUnderstood,
+                              textAlign: TextAlign.center,
+                              style: AppStyles.style(
+                                locale: locale,
+                                fontSize: screenWidth < 360
+                                    ? AppStyles.s20
+                                    : screenWidth < 600
+                                    ? AppStyles.s25
+                                    : AppStyles.s28,
+                                fontWeight: AppStyles.bold,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+
+                            SizedBox(height: screenWidth < 600 ? 24 : 32),
+
+                            // Welcome
+                            Text(
+                              localization.welcomeBack,
+                              textAlign: TextAlign.center,
+                              style: AppStyles.style(
+                                locale: locale,
+                                fontSize: screenWidth < 360
+                                    ? AppStyles.s21
+                                    : screenWidth < 600
+                                    ? AppStyles.s25
+                                    : AppStyles.s28,
+                                fontWeight: AppStyles.extraBold,
+                                color: colors.onSurface,
+                              ),
+                            ),
+
+                            SizedBox(height: screenWidth < 600 ? 20 : 26),
+
+                            // Email / Phone
+                            CustomTextField(
+                              controller: _identifierController,
+                              hintText: localization.emailOrPhone,
+                              icon: Icons.person_outline,
+                              keyboardType: TextInputType.text,
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            // Password
+                            CustomTextField(
+                              controller: _passwordController,
+                              hintText: localization.password,
+                              icon: Icons.lock,
+                              isPassword: true,
+                            ),
+
+                            const SizedBox(height: 12),
+
+                            // Forgot password
+                            Align(
+                              alignment: AlignmentDirectional.center,
+                              child: TextButton(
+                                onPressed: () {
+                                  context.push(AppRoutes.verifyOtpView);
+                                },
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                ),
+                                child: Text(
+                                  localization.forgotPassword,
                                   style: AppStyles.style(
                                     locale: locale,
                                     fontSize: AppStyles.s14,
-                                    fontWeight: AppStyles.extraBold,
-                                    color: colors.primary,
+                                    fontWeight: AppStyles.bold,
+                                    color: colors.onSurface,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 12),
+
+                            // Sign in
+                            AbsorbPointer(
+                              absorbing: isLoading,
+                              child: AppGradientButton(
+                                text: localization.signIn,
+                                onPressed: _login,
+                                isLoading: isLoading,
+                              ),
+                            ),
+
+                            SizedBox(height: screenWidth < 600 ? 20 : 26),
+
+                            // Or divider
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Divider(
+                                    color: colors.outlineVariant.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                    thickness: 1,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                  ),
+                                  child: Text(
+                                    localization.or,
+                                    style: AppStyles.style(
+                                      locale: locale,
+                                      fontSize: AppStyles.s14,
+                                      fontWeight: AppStyles.regular,
+                                      color: colors.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Divider(
+                                    color: colors.outlineVariant.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                    thickness: 1,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                        ),
 
-                        const SizedBox(height: 20),
-                      ],
+                            const SizedBox(height: 20),
+
+                            // Google sign in
+                            GestureDetector(
+                              onTap: () {},
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.white,
+                                  border: Border.all(
+                                    color: AppColors.blueC6D4E5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(22),
+                                ),
+                                child: SvgPicture.asset(
+                                  AppImages.googleSvg,
+                                  fit: BoxFit.scaleDown,
+                                  height: 28,
+                                  width: 28,
+                                ),
+                              ),
+                            ),
+
+                            SizedBox(height: screenWidth < 600 ? 22 : 28),
+
+                            // Create account
+                            GestureDetector(
+                              onTap: () {
+                                context.push(AppRoutes.signUp);
+                              },
+                              child: RichText(
+                                textAlign: TextAlign.center,
+                                text: TextSpan(
+                                  style: AppStyles.style(
+                                    locale: locale,
+                                    fontSize: AppStyles.s14,
+                                    fontWeight: AppStyles.bold,
+                                    color: colors.onSurface,
+                                  ),
+                                  children: [
+                                    TextSpan(text: '${localization.newHere} '),
+                                    TextSpan(
+                                      text: localization.createAccount,
+                                      style: AppStyles.style(
+                                        locale: locale,
+                                        fontSize: AppStyles.s14,
+                                        fontWeight: AppStyles.extraBold,
+                                        color: colors.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 20),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
+                  );
+                },
+              ),
+
+              // Language switch
+              Positioned(
+                top: 35,
+                right: 20,
+                child: LanguageToggleSwitch(
+                  isArabic: locale.languageCode == 'ar',
+                  onChanged: (bool isArabic) {
+                    context.read<LanguageCubit>().changeLanguage(
+                      isArabic ? 'ar' : 'en',
+                    );
+                  },
                 ),
-              );
-            },
+              ),
+            ],
           ),
-          Positioned(
-            top: 35,
-            right: 20, // Added 20px right padding so it doesn't touch the screen edge
-            child: LanguageToggleSwitch(
-              isArabic: locale.languageCode == 'ar',
-              onChanged: (bool isArabic) {
-                context.read<LanguageCubit>().changeLanguage(
-                  isArabic ? 'ar' : 'en',
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

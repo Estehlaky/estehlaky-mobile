@@ -159,4 +159,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goToDashboard => 'الذهاب إلى لوحة التحكم';
+
+  @override
+  String get emailOrPhone => 'البريد الإلكتروني أو رقم الهاتف';
 }

@@ -16,6 +16,17 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:uuid/uuid.dart' as _i706;
 
+import '../../features/auth/data/client/auth_api_client.dart' as _i347;
+import '../../features/auth/data/data_sources/contract/remote/auth_remote_data_source.dart'
+    as _i9;
+import '../../features/auth/data/data_sources/impl/remote/auth_remote_data_source_impl.dart'
+    as _i42;
+import '../../features/auth/data/repositories/auth_repositories_impl.dart'
+    as _i394;
+import '../../features/auth/domain/repositories/auth_repositories.dart'
+    as _i962;
+import '../../features/auth/domain/use_cases/login_use_case.dart' as _i1038;
+import '../../features/auth/presentation/login/cubit/login_cubit.dart' as _i179;
 import '../../features/splash/repositories/onboarding_repository.dart' as _i973;
 import '../../features/splash/repositories/onboarding_repository_impl.dart'
     as _i772;
@@ -89,6 +100,25 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i361.Dio>(
       () => dioModule.dio(gh<_i839.AuthInterceptor>()),
+    );
+    gh.singleton<_i347.AuthApiClient>(
+      () => _i347.AuthApiClient(gh<_i361.Dio>()),
+    );
+    gh.factory<_i9.AuthRemoteDataSource>(
+      () => _i42.AuthRemoteDataSourceImpl(apiClient: gh<_i347.AuthApiClient>()),
+    );
+    gh.factory<_i962.AuthRepositories>(
+      () => _i394.AuthRepositoryImpl(
+        remoteDataSource: gh<_i9.AuthRemoteDataSource>(),
+        sessionService: gh<_i105.SessionService>(),
+        deviceIdService: gh<_i560.DeviceIdService>(),
+      ),
+    );
+    gh.factory<_i1038.LoginUseCase>(
+      () => _i1038.LoginUseCase(gh<_i962.AuthRepositories>()),
+    );
+    gh.factory<_i179.LoginCubit>(
+      () => _i179.LoginCubit(gh<_i1038.LoginUseCase>()),
     );
     return this;
   }

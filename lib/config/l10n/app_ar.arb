@@ -57,6 +57,7 @@
   "setPassword": "تعيين كلمة المرور",
     "registrationSuccess": "تم التسجيل بنجاح!",
   "enjoyEstehlakyFeatures": "يمكنك الآن الاستمتاع بجميع مميزات استهلاكي",
-  "goToDashboard": "الذهاب إلى لوحة التحكم"
+  "goToDashboard": "الذهاب إلى لوحة التحكم",
+  "emailOrPhone": "البريد الإلكتروني أو رقم الهاتف"
 
 }

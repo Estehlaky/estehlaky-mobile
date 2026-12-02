@@ -1,6 +1,6 @@
 abstract final class Endpoints {
-  static const baseUrl = 'http://10.0.2.2:5000/';
+  static const baseUrl = 'https://estehlaky.runasp.net';
   static const register = 'api/identity/auth/register';
-  static const login = 'api/identity/auth/login';
   static const refreshToken = 'api/identity/auth/refresh-token';
+  static const login = '/api/v1/auth/login';
 }

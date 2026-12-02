@@ -162,4 +162,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goToDashboard => 'Go to Dashboard';
+
+  @override
+  String get emailOrPhone => 'Email or phone number';
 }
