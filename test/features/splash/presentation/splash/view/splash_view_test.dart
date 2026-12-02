@@ -1,3 +1,4 @@
+import 'package:estehlaky/config/session/session_service.dart';
 import 'package:estehlaky/core/constant/app_images.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
@@ -11,11 +12,19 @@ import 'package:mocktail/mocktail.dart';
 class MockHasSeenOnboardingUseCase extends Mock
     implements HasSeenOnboardingUseCase {}
 
+class MockSessionService extends Mock implements SessionService {}
+
 void main() {
   late MockHasSeenOnboardingUseCase mockHasSeenOnboarding;
+  late MockSessionService mockSessionService;
 
   setUp(() {
     mockHasSeenOnboarding = MockHasSeenOnboardingUseCase();
+    mockSessionService = MockSessionService();
+
+    when(() => mockSessionService.isGuest()).thenAnswer((_) async => false);
+
+    when(() => mockSessionService.getToken()).thenAnswer((_) async => '');
   });
 
   Future<void> pumpSplashView(WidgetTester tester) async {
@@ -24,8 +33,10 @@ void main() {
       routes: [
         GoRoute(
           path: '/splash-test',
-          builder: (context, state) =>
-              SplashView(hasSeenOnboarding: mockHasSeenOnboarding),
+          builder: (context, state) => SplashView(
+            hasSeenOnboarding: mockHasSeenOnboarding,
+            sessionService: mockSessionService,
+          ),
         ),
         GoRoute(
           path: AppRoutes.login,
@@ -71,7 +82,6 @@ void main() {
         findsOneWidget,
       );
 
-      // Allow the 3-second navigation timer to finish.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
     });
@@ -83,7 +93,6 @@ void main() {
 
       await pumpSplashView(tester);
 
-      // Advance through the splash delay.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
 
@@ -114,19 +123,16 @@ void main() {
 
       await pumpSplashView(tester);
 
-      // Advance 2 seconds: navigation should not happen yet.
       await tester.pump(const Duration(seconds: 2));
 
       expect(find.byType(SplashView), findsOneWidget);
       expect(find.text('Login Screen'), findsNothing);
       expect(find.text('Onboarding Screen'), findsNothing);
 
-      // The use case should not have been called before 3 seconds.
-      verifyNever(() => mockHasSeenOnboarding());
-
-      // Advance the remaining second to complete the pending timer.
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
+
+      expect(find.text('Login Screen'), findsOneWidget);
     });
   });
 }

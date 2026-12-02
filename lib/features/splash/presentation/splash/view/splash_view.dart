@@ -1,4 +1,5 @@
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/config/session/session_service.dart';
 import 'package:estehlaky/core/constant/app_images.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
@@ -9,8 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 class SplashView extends StatefulWidget {
-  const SplashView({super.key, required this.hasSeenOnboarding});
+  const SplashView({
+    super.key,
+    required this.hasSeenOnboarding,
+    required this.sessionService,
+  });
+
   final HasSeenOnboardingUseCase hasSeenOnboarding;
+  final SessionService sessionService;
+
   @override
   State<SplashView> createState() => _SplashViewState();
 }
@@ -95,7 +103,7 @@ class _SplashViewState extends State<SplashView>
           ),
         );
 
-    // 4. Yellow accent line expands from the center
+    // 4. Yellow accent line
     _lineScale = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.65, 1.0, curve: Curves.easeOutCubic),
@@ -111,12 +119,33 @@ class _SplashViewState extends State<SplashView>
 
     if (!mounted) return;
 
+    // 1. Check onboarding
     final hasSeenOnboarding = widget.hasSeenOnboarding();
 
-    if (hasSeenOnboarding) {
-      context.go(AppRoutes.login);
-    } else {
+    if (!hasSeenOnboarding) {
       context.go(AppRoutes.onBoarding);
+      return;
+    }
+
+    // 2. Check guest mode
+    final isGuest = await widget.sessionService.isGuest();
+
+    if (!mounted) return;
+
+    if (isGuest) {
+      context.go(AppRoutes.home);
+      return;
+    }
+
+    // 3. Check saved access token
+    final token = await widget.sessionService.getToken();
+
+    if (!mounted) return;
+
+    if (token.isNotEmpty) {
+      context.go(AppRoutes.home);
+    } else {
+      context.go(AppRoutes.login);
     }
   }
 
