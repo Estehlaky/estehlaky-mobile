@@ -46,7 +46,7 @@
   "back": "Back",
   "enterCompleteOtp": "Please enter the complete verification code",
   "resetPassword": "Reset Password",
-  "enterPhoneToReceiveOtp": "Enter your phone number to receive a verification code",
+  "enterPhoneToReceiveOtp": "Enter your Email to receive a verification code",
   "phoneNumber": "Phone Number",
   "sendCode": "Send Code",
   "backToLogin": "Back to Login",
@@ -58,7 +58,16 @@
    "registrationSuccess": "Registration Successful!",
   "enjoyEstehlakyFeatures": "You can now enjoy all the features of Estehlaky",
   "goToDashboard": "Go to Dashboard",
-  "emailOrPhone": "Email or phone number"
+  "emailOrPhone": "Email or phone number",
+  "enterEmailPhonePassword": "Please enter your email/phone and password.",
+  "enterEmail": "Please enter your email",
+    "creatingAccount": "Creating account...",
+  "pleaseFillAllFields": "Please fill in all fields.",
+  "passwordsDoNotMatch": "Passwords do not match.",
+    "passwordResetSuccessfully": "Password Reset Successfully",
+  "passwordChangedSuccessfullyMessage": "Your password has been changed successfully. You can now log in using your new password.",
+  "goToLogin": "Go to Login",
+  "passwordsDoNotMatch": "Passwords do not match"
 
 
 }

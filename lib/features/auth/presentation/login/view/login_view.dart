@@ -4,6 +4,7 @@ import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:estehlaky/core/ui/app_colors.dart';
 import 'package:estehlaky/core/utils/app_gradient_button.dart';
+import 'package:estehlaky/core/utils/app_snack_bar.dart';
 import 'package:estehlaky/core/utils/custom_text_field.dart';
 import 'package:estehlaky/core/utils/language_toggle_switch.dart';
 import 'package:estehlaky/features/auth/presentation/login/cubit/login_cubit.dart';
@@ -41,11 +42,11 @@ class _LoginViewState extends State<LoginView> {
     final password = _passwordController.text;
 
     if (identifier.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter your email/phone and password.'),
-        ),
+      AppSnackBar.showInfo(
+        context,
+        message: AppLocalizations.of(context).enterEmailPhonePassword,
       );
+
       return;
     }
 
@@ -76,9 +77,7 @@ class _LoginViewState extends State<LoginView> {
         final errorMessage = state.login.errorMessage;
 
         if (errorMessage != null) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(errorMessage)));
+          AppSnackBar.showError(context, message: errorMessage);
         }
 
         if (!state.login.isLoading && state.login.data != null) {
@@ -238,7 +237,7 @@ class _LoginViewState extends State<LoginView> {
                               alignment: AlignmentDirectional.center,
                               child: TextButton(
                                 onPressed: () {
-                                  context.push(AppRoutes.verifyOtpView);
+                                  context.push(AppRoutes.resetPassword);
                                 },
                                 style: TextButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(

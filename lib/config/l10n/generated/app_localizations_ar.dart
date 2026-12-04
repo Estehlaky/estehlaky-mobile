@@ -130,7 +130,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resetPassword => 'إعادة تعيين كلمة المرور';
 
   @override
-  String get enterPhoneToReceiveOtp => 'أدخل رقم هاتفك لاستلام رمز التحقق';
+  String get enterPhoneToReceiveOtp =>
+      'أدخل البريد الإلكتروني لاستلام رمز التحقق';
 
   @override
   String get sendCode => 'إرسال الرمز';
@@ -162,4 +163,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emailOrPhone => 'البريد الإلكتروني أو رقم الهاتف';
+
+  @override
+  String get enterEmailPhonePassword =>
+      'يرجى إدخال البريد الإلكتروني أو رقم الهاتف وكلمة المرور.';
+
+  @override
+  String get enterEmail => 'يرجى إدخال البريد الإلكتروني ';
+
+  @override
+  String get creatingAccount => 'جارٍ إنشاء الحساب...';
+
+  @override
+  String get pleaseFillAllFields => 'يرجى ملء جميع الحقول.';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get passwordResetSuccessfully => 'تم إعادة تعيين كلمة المرور بنجاح';
+
+  @override
+  String get passwordChangedSuccessfullyMessage =>
+      'تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة.';
+
+  @override
+  String get goToLogin => 'الانتقال إلى تسجيل الدخول';
 }

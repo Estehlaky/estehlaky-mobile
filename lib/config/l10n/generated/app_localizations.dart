@@ -335,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @enterPhoneToReceiveOtp.
   ///
   /// In en, this message translates to:
-  /// **'Enter your phone number to receive a verification code'**
+  /// **'Enter your Email to receive a verification code'**
   String get enterPhoneToReceiveOtp;
 
   /// No description provided for @sendCode.
@@ -397,6 +397,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email or phone number'**
   String get emailOrPhone;
+
+  /// No description provided for @enterEmailPhonePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email/phone and password.'**
+  String get enterEmailPhonePassword;
+
+  /// No description provided for @enterEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email'**
+  String get enterEmail;
+
+  /// No description provided for @creatingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating account...'**
+  String get creatingAccount;
+
+  /// No description provided for @pleaseFillAllFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in all fields.'**
+  String get pleaseFillAllFields;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @passwordResetSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Reset Successfully'**
+  String get passwordResetSuccessfully;
+
+  /// No description provided for @passwordChangedSuccessfullyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been changed successfully. You can now log in using your new password.'**
+  String get passwordChangedSuccessfullyMessage;
+
+  /// No description provided for @goToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Login'**
+  String get goToLogin;
 }
 
 class _AppLocalizationsDelegate

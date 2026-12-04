@@ -3,9 +3,15 @@ import 'package:estehlaky/core/constant/app_images.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:estehlaky/core/utils/app_gradient_button.dart';
+import 'package:estehlaky/core/utils/app_snack_bar.dart';
 import 'package:estehlaky/core/utils/custom_text_field.dart';
+import 'package:estehlaky/features/auth/presentation/forget_password/cubit/forget_password_state.dart';
+import 'package:estehlaky/features/auth/presentation/forget_password/cubit/forget_password_view_model.dart';
+// import 'package:estehlaky/features/auth/presentation/forget_password/view_model/forget_password_view_model.dart';
+// import 'package:estehlaky/features/auth/presentation/forget_password/view_model/forget_password_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class ResetPasswordView extends StatefulWidget {
@@ -16,12 +22,24 @@ class ResetPasswordView extends StatefulWidget {
 }
 
 class _ResetPasswordViewState extends State<ResetPasswordView> {
-  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _emailController.dispose();
     super.dispose();
+  }
+
+  void _handleForgetPassword() {
+    final localization = AppLocalizations.of(context);
+    final email = _emailController.text.trim();
+
+    if (email.isEmpty) {
+      AppSnackBar.showInfo(context, message: localization.pleaseFillAllFields);
+      return;
+    }
+
+    context.read<ForgetPasswordViewModel>().checkEmail(email);
   }
 
   @override
@@ -33,119 +51,146 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        foregroundColor: colors.onPrimary,
-        iconTheme: IconThemeData(color: colors.primary),
-      ),
-      body: Stack(
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final screenWidth = constraints.maxWidth;
+    return BlocConsumer<ForgetPasswordViewModel, ForgetPasswordState>(
+      listenWhen: (previous, current) =>
+          previous.step != current.step ||
+          previous.errorMessage != current.errorMessage,
+      listener: (context, state) {
+        // Email exists: navigate to OTP screen.
+        if (state.operation == ForgetPasswordOperation.checkEmail &&
+            state.step == ForgetPasswordStep.otp &&
+            state.email != null) {
+          final viewModel = context.read<ForgetPasswordViewModel>();
 
-              final horizontalPadding = screenWidth < 360
-                  ? 18.0
-                  : screenWidth < 600
-                  ? 28.0
-                  : 40.0;
+          context.push(AppRoutes.verifyOtpView, extra: viewModel);
+          return;
+        }
 
-              final contentWidth = screenWidth > 600 ? 500.0 : double.infinity;
+        // Email doesn't exist or API returns an error.
+        if (state.operation == ForgetPasswordOperation.checkEmail &&
+            state.errorMessage != null &&
+            state.errorMessage!.isNotEmpty) {
+          AppSnackBar.showError(context, message: state.errorMessage!);
+        }
+      },
+      builder: (context, state) {
+        return Scaffold(
+          appBar: AppBar(
+            foregroundColor: colors.onPrimary,
+            iconTheme: IconThemeData(color: colors.primary),
+          ),
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final screenWidth = constraints.maxWidth;
 
-              return SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.symmetric(
-                  horizontal: horizontalPadding,
-                  vertical: 20,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: contentWidth),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: screenWidth < 360 ? 150 : 200,
-                          height: screenWidth < 360 ? 100 : 125,
-                          child: Image.asset(
-                            AppImages.passwordReset,
-                            fit: BoxFit.contain,
+                final horizontalPadding = screenWidth < 360
+                    ? 18.0
+                    : screenWidth < 600
+                    ? 28.0
+                    : 40.0;
+
+                final contentWidth = screenWidth > 600
+                    ? 500.0
+                    : double.infinity;
+
+                return SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: horizontalPadding,
+                    vertical: 20,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: contentWidth),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: screenWidth < 360 ? 150 : 200,
+                            height: screenWidth < 360 ? 100 : 125,
+                            child: Image.asset(
+                              AppImages.passwordReset,
+                              fit: BoxFit.contain,
+                            ),
                           ),
-                        ),
 
-                        SizedBox(height: screenWidth < 600 ? 24 : 32),
+                          SizedBox(height: screenWidth < 600 ? 24 : 32),
 
-                        Text(
-                          localization.resetPassword,
-                          textAlign: TextAlign.center,
-                          style: AppStyles.style(
-                            locale: locale,
-                            fontSize: screenWidth < 360
-                                ? AppStyles.s24
-                                : AppStyles.s28,
-                            fontWeight: AppStyles.extraBold,
-                            color: colors.onSurface,
+                          Text(
+                            localization.resetPassword,
+                            textAlign: TextAlign.center,
+                            style: AppStyles.style(
+                              locale: locale,
+                              fontSize: screenWidth < 360
+                                  ? AppStyles.s24
+                                  : AppStyles.s28,
+                              fontWeight: AppStyles.extraBold,
+                              color: colors.onSurface,
+                            ),
                           ),
-                        ),
 
-                        const SizedBox(height: 8),
+                          const SizedBox(height: 8),
 
-                        Text(
-                          localization.enterPhoneToReceiveOtp,
-                          textAlign: TextAlign.center,
-                          style: AppStyles.style(
-                            locale: locale,
-                            fontSize: AppStyles.s14,
-                            fontWeight: AppStyles.bold,
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-
-                        SizedBox(height: screenWidth < 600 ? 32 : 40),
-
-                        CustomTextField(
-                          controller: _phoneController,
-                          hintText: localization.phoneNumber,
-                          icon: Icons.phone,
-                          keyboardType: TextInputType.phone,
-                        ),
-
-                        SizedBox(height: screenWidth < 600 ? 24 : 32),
-
-                        AppGradientButton(
-                          text: localization.sendCode,
-                          onPressed: () {
-                            context.push(AppRoutes.newPassword);
-                          },
-                        ),
-
-                        SizedBox(height: screenWidth < 600 ? 24 : 32),
-
-                        GestureDetector(
-                          onTap: () => context.go(AppRoutes.login),
-                          child: Text(
-                            localization.backToLogin,
+                          Text(
+                            localization.enterPhoneToReceiveOtp,
                             textAlign: TextAlign.center,
                             style: AppStyles.style(
                               locale: locale,
                               fontSize: AppStyles.s14,
                               fontWeight: AppStyles.bold,
-                              color: colors.onSurface,
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
-                        ),
 
-                        const SizedBox(height: 20),
-                      ],
+                          SizedBox(height: screenWidth < 600 ? 32 : 40),
+
+                          CustomTextField(
+                            controller: _emailController,
+                            hintText: localization.enterEmail,
+                            icon: Icons.email,
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+
+                          SizedBox(height: screenWidth < 600 ? 24 : 32),
+
+                          AbsorbPointer(
+                            absorbing: state.isLoading,
+                            child: AppGradientButton(
+                              text: localization.sendCode,
+                              onPressed: _handleForgetPassword,
+                              isLoading: state.isLoading,
+                            ),
+                          ),
+
+                          SizedBox(height: screenWidth < 600 ? 24 : 32),
+
+                          GestureDetector(
+                            onTap: () => context.go(AppRoutes.login),
+                            child: Text(
+                              localization.backToLogin,
+                              textAlign: TextAlign.center,
+                              style: AppStyles.style(
+                                locale: locale,
+                                fontSize: AppStyles.s14,
+                                fontWeight: AppStyles.bold,
+                                color: colors.onSurface,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

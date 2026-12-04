@@ -25,8 +25,17 @@ import '../../features/auth/data/repositories/auth_repositories_impl.dart'
     as _i394;
 import '../../features/auth/domain/repositories/auth_repositories.dart'
     as _i962;
+import '../../features/auth/domain/use_cases/forget_password_usecase.dart'
+    as _i27;
 import '../../features/auth/domain/use_cases/login_use_case.dart' as _i1038;
+import '../../features/auth/domain/use_cases/register_use_case.dart' as _i1010;
+import '../../features/auth/domain/use_cases/reset_password_usecase.dart'
+    as _i348;
+import '../../features/auth/presentation/forget_password/cubit/forget_password_view_model.dart'
+    as _i535;
 import '../../features/auth/presentation/login/cubit/login_cubit.dart' as _i179;
+import '../../features/auth/presentation/sign_up/cubit/register_cubit.dart'
+    as _i725;
 import '../../features/splash/repositories/onboarding_repository.dart' as _i973;
 import '../../features/splash/repositories/onboarding_repository_impl.dart'
     as _i772;
@@ -117,8 +126,26 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1038.LoginUseCase>(
       () => _i1038.LoginUseCase(gh<_i962.AuthRepositories>()),
     );
+    gh.factory<_i1010.RegisterUseCase>(
+      () => _i1010.RegisterUseCase(gh<_i962.AuthRepositories>()),
+    );
+    gh.factory<_i725.RegisterCubit>(
+      () => _i725.RegisterCubit(gh<_i1010.RegisterUseCase>()),
+    );
     gh.factory<_i179.LoginCubit>(
       () => _i179.LoginCubit(gh<_i1038.LoginUseCase>()),
+    );
+    gh.factory<_i27.ForgetPasswordUseCase>(
+      () => _i27.ForgetPasswordUseCase(gh<_i962.AuthRepositories>()),
+    );
+    gh.factory<_i348.ResetPasswordUseCase>(
+      () => _i348.ResetPasswordUseCase(gh<_i962.AuthRepositories>()),
+    );
+    gh.factory<_i535.ForgetPasswordViewModel>(
+      () => _i535.ForgetPasswordViewModel(
+        gh<_i27.ForgetPasswordUseCase>(),
+        gh<_i348.ResetPasswordUseCase>(),
+      ),
     );
     return this;
   }

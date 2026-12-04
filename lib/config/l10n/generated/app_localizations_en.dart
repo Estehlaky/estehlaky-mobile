@@ -133,7 +133,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enterPhoneToReceiveOtp =>
-      'Enter your phone number to receive a verification code';
+      'Enter your Email to receive a verification code';
 
   @override
   String get sendCode => 'Send Code';
@@ -165,4 +165,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailOrPhone => 'Email or phone number';
+
+  @override
+  String get enterEmailPhonePassword =>
+      'Please enter your email/phone and password.';
+
+  @override
+  String get enterEmail => 'Please enter your email';
+
+  @override
+  String get creatingAccount => 'Creating account...';
+
+  @override
+  String get pleaseFillAllFields => 'Please fill in all fields.';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get passwordResetSuccessfully => 'Password Reset Successfully';
+
+  @override
+  String get passwordChangedSuccessfullyMessage =>
+      'Your password has been changed successfully. You can now log in using your new password.';
+
+  @override
+  String get goToLogin => 'Go to Login';
 }

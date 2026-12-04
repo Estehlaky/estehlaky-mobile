@@ -13,8 +13,8 @@ class OtpPin extends StatefulWidget {
 }
 
 class _OtpPinState extends State<OtpPin> {
-  static const int _otpLength = 5;
-  static const double _spacing = 10;
+  static const int _otpLength = 6;
+  static const double _spacing = 5;
   static const double _maxPinWidth = 56;
 
   late final List<TextEditingController> _controllers;
