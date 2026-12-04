@@ -28,9 +28,6 @@ abstract class AuthApiClient {
     @Body() ForgetPasswordRequestDto request,
   );
 
-  // @POST(Endpoints.verifyOTP)
-  // Future<VerifyOtpResponseDto> verifyOtp(@Body() VerifyOtpRequestDto request);
-
   @POST(Endpoints.resetPassword)
   Future<ResetPasswordResponseDto> resetPassword(
     @Body() ResetPasswordRequestDto request,

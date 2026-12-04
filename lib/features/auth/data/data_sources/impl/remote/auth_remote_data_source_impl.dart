@@ -35,15 +35,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
     return _apiClient.forgotPassword(request);
   }
-  // @override
-  // Future<VerifyOtpResponseDto> verifyOtp({
-  //   required String email,
-  //   required String otp,
-  // }) {
-  //   final request = VerifyOtpRequestDto(email: email, otp: otp);
-
-  //   return _apiClient.verifyOtp(request);
-  // }
 
   @override
   Future<ResetPasswordResponseDto> resetPassword({
