@@ -1,4 +1,5 @@
 import 'package:estehlaky/config/di/di.dart';
+import 'package:estehlaky/features/auth/presentation/forget_password/cubit/forget_password_view_model.dart';
 import 'package:estehlaky/features/auth/presentation/forget_password/view/create_new_password_view.dart';
 import 'package:estehlaky/features/auth/presentation/forget_password/view/reset_password_view.dart';
 import 'package:estehlaky/features/auth/presentation/forget_password/view/verify_otp_view.dart';
@@ -7,6 +8,7 @@ import 'package:estehlaky/config/session/session_service.dart';
 import 'package:estehlaky/features/auth/presentation/login/cubit/login_cubit.dart';
 import 'package:estehlaky/features/auth/presentation/login/view/home_view.dart';
 import 'package:estehlaky/features/auth/presentation/login/view/login_view.dart';
+import 'package:estehlaky/features/auth/presentation/sign_up/cubit/register_cubit.dart';
 import 'package:estehlaky/features/auth/presentation/sign_up/view/signup_view.dart';
 import 'package:estehlaky/features/splash/presentation/onboarding/view/onboarding_view.dart';
 import 'package:estehlaky/features/splash/presentation/splash/view/splash_view.dart';
@@ -58,24 +60,43 @@ abstract final class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.signUp,
-        builder: (context, state) => const SignUpView(),
+        builder: (context, state) => BlocProvider(
+          create: (context) => getIt<RegisterCubit>(),
+          child: const SignUpView(),
+        ),
       ),
+
       GoRoute(
         path: AppRoutes.resetPassword,
-        builder: (context, state) => const ResetPasswordView(),
+        builder: (context, state) => BlocProvider(
+          create: (context) => getIt<ForgetPasswordViewModel>(),
+          child: const ResetPasswordView(),
+        ),
       ),
+
+      GoRoute(
+        path: AppRoutes.verifyOtpView,
+        builder: (context, state) {
+          final viewModel = state.extra as ForgetPasswordViewModel;
+
+          return BlocProvider.value(
+            value: viewModel,
+            child: VerifyOtpView(phoneNumber: viewModel.state.email ?? ''),
+          );
+        },
+      ),
+
       GoRoute(
         path: AppRoutes.newPassword,
-        builder: (context, state) => const CreateNewPasswordView(),
+        builder: (context, state) => BlocProvider.value(
+          value: state.extra as ForgetPasswordViewModel,
+          child: const CreateNewPasswordView(),
+        ),
       ),
+
       GoRoute(
         path: AppRoutes.registrationSuccess,
         builder: (context, state) => const RegistrationSuccessView(),
-      ),
-      GoRoute(
-        path: AppRoutes.verifyOtpView,
-        builder: (context, state) =>
-            const VerifyOtpView(phoneNumber: '0112528585'),
       ),
     ],
   );
