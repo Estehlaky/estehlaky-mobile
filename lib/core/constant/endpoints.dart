@@ -7,8 +7,15 @@ abstract final class Endpoints {
   static const forgetPassword = '/api/v1/auth/forgot-password';
   static const resetPassword = '/api/v1/auth/reset-password';
 
+  static const requestEmailConfirmation =
+      '/api/v1/me/request-email-confirmation';
+  static const verifyEmail = '/api/v1/me/verify-email';
+
   static const twoFactorLogin = '/api/v1/auth/login/2fa';
 
   static const enableTwoFactor = '/api/v1/me/2fa/enable';
   static const disableTwoFactor = '/api/v1/me/2fa/disable';
+
+  static const getSessions = '/api/v1/me/sessions';
+  static const deleteSession = '/api/v1/me/sessions/{id}';
 }

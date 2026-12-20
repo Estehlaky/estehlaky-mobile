@@ -14,9 +14,9 @@ part 'settings_api_client.g.dart';
 abstract class SettingsApiClient {
   @factoryMethod
   factory SettingsApiClient(Dio dio) = _SettingsApiClient;
-  @POST('/api/v1/me/request-email-confirmation')
+  @POST(Endpoints.requestEmailConfirmation)
   Future<RequestEmailConfirmationResponseModel> requestEmailConfirmation();
-  @POST('/api/v1/me/verify-email')
+  @POST(Endpoints.verifyEmail)
   Future<RequestEmailConfirmationResponseModel> verifyEmail(
     @Body() VerifyEmailRequestModel request,
   );
