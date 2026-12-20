@@ -47,6 +47,7 @@
   "enterCompleteOtp": "Please enter the complete verification code",
   "resetPassword": "Reset Password",
   "enterPhoneToReceiveOtp": "Enter your Email to receive a verification code",
+  "enterPhoneToReceiveOtp": "Enter your Email to receive a verification code",
   "phoneNumber": "Phone Number",
   "sendCode": "Send Code",
   "backToLogin": "Back to Login",

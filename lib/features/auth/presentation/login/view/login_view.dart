@@ -45,6 +45,11 @@ class _LoginViewState extends State<LoginView> {
         context,
         message: AppLocalizations.of(context).enterEmailPhonePassword,
       );
+      AppSnackBar.showInfo(
+        context,
+        message: AppLocalizations.of(context).enterEmailPhonePassword,
+      );
+
       return;
     }
 
@@ -244,6 +249,7 @@ class _LoginViewState extends State<LoginView> {
                               alignment: AlignmentDirectional.center,
                               child: TextButton(
                                 onPressed: () {
+                                  context.push(AppRoutes.resetPassword);
                                   context.push(AppRoutes.resetPassword);
                                 },
                                 style: TextButton.styleFrom(

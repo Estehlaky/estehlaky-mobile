@@ -47,6 +47,7 @@
   "enterCompleteOtp": "من فضلك أدخل رمز التحقق كاملاً",
   "resetPassword": "إعادة تعيين كلمة المرور",
   "enterPhoneToReceiveOtp": "أدخل البريد الإلكتروني لاستلام رمز التحقق",
+  "enterPhoneToReceiveOtp": "أدخل البريد الإلكتروني لاستلام رمز التحقق",
   "phoneNumber": "رقم الهاتف",
   "sendCode": "إرسال الرمز",
   "backToLogin": "العودة إلى تسجيل الدخول",

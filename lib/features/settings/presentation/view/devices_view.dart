@@ -1,5 +1,6 @@
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
+import 'package:estehlaky/core/ui/app_colors.dart';
 import 'package:estehlaky/core/utils/app_snack_bar.dart';
 import 'package:estehlaky/features/settings/domain/entities/sessions_entities/device_session_entity.dart';
 import 'package:flutter/material.dart';
@@ -228,7 +229,7 @@ class _DevicesViewState extends State<DevicesView> {
       ),
       child: Column(
         children: [
-          Icon(Icons.devices_rounded, size: 42, color: colors.onSurface),
+          Icon(Icons.devices_rounded, size: 42, color: AppColors.white),
           const SizedBox(height: 12),
           Text(
             l10n.manageDevices,
@@ -236,7 +237,7 @@ class _DevicesViewState extends State<DevicesView> {
               locale: locale,
               fontSize: AppStyles.s18,
               fontWeight: AppStyles.bold,
-              color: colors.onSurface,
+              color: AppColors.white,
             ),
           ),
           const SizedBox(height: 6),
@@ -247,7 +248,7 @@ class _DevicesViewState extends State<DevicesView> {
               locale: locale,
               fontSize: AppStyles.s14,
               fontWeight: AppStyles.bold,
-              color: colors.onSurface,
+              color: AppColors.white,
             ),
           ),
         ],
