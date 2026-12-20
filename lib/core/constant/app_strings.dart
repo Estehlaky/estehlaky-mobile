@@ -15,7 +15,7 @@ abstract final class AppStrings {
   static const code400Message =
       'Invalid information. Please check your details and try again.';
   static const code401Message =
-      'Session expired or invalid credentials. Please log in again.';
+      'Please log in again.Session expired or invalid credentials. ';
 
   static const code403Message =
       'You don\'t have permission to perform this action.';

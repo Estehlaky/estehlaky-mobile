@@ -3,15 +3,14 @@ import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/config/device_id/device_id_services.dart';
 import 'package:estehlaky/config/session/session_service.dart';
 import 'package:estehlaky/features/auth/data/data_sources/contract/remote/auth_remote_data_source.dart';
-
+import 'package:estehlaky/features/auth/data/models/2fa/two_factor_request_model.dart';
 import 'package:estehlaky/features/auth/data/models/login_model/login_request_model.dart';
 import 'package:estehlaky/features/auth/data/models/register_model/register_request_model.dart';
-
+import 'package:estehlaky/features/auth/domain/entities/2fa/two_factor_request_entity.dart';
 import 'package:estehlaky/features/auth/domain/entities/login_entities/login_request_entity.dart';
 import 'package:estehlaky/features/auth/domain/entities/login_entities/login_response_entity.dart';
 import 'package:estehlaky/features/auth/domain/entities/register_entities/register_request_entity.dart';
 import 'package:estehlaky/features/auth/domain/entities/register_entities/register_response_entity.dart';
-
 import 'package:estehlaky/features/auth/domain/repositories/auth_repositories.dart';
 import 'package:injectable/injectable.dart';
 
@@ -21,13 +20,14 @@ class AuthRepositoryImpl implements AuthRepositories {
   final SessionService _sessionService;
   final DeviceIdService _deviceIdService;
 
-  const AuthRepositoryImpl({
-    required this._remoteDataSource,
-    required this._sessionService,
-    required this._deviceIdService,
-  });
+  AuthRepositoryImpl(
+    this._remoteDataSource,
+    this._sessionService,
+    this._deviceIdService,
+  );
 
-  // Login
+  // ==================== LOGIN ====================
+
   @override
   Future<BaseResponse<LoginResponseEntity>> login(
     LoginRequestEntity params,
@@ -42,27 +42,42 @@ class AuthRepositoryImpl implements AuthRepositories {
         deviceId: deviceId,
       );
 
-      final response = await _remoteDataSource.login(request);
-      final loginEntity = response.toEntity();
-
+      final responseModel = await _remoteDataSource.login(request);
+      final loginEntity = responseModel.toEntity();
       final loginData = loginEntity.data;
 
       if (loginData == null) {
-        throw Exception('Login response data is empty');
+        return ErrorResponse<LoginResponseEntity>(loginEntity.message);
       }
 
-      await _sessionService.saveTokens(
-        token: loginData.accessToken,
-        refreshToken: loginData.refreshToken,
+      // 2FA required: do not save session yet.
+      if (loginData.twoFactorRequired) {
+        return SuccessResponse<LoginResponseEntity>(loginEntity);
+      }
+
+      final accessToken = loginData.accessToken;
+      final user = loginData.user;
+
+      if (accessToken == null || accessToken.trim().isEmpty || user == null) {
+        return ErrorResponse<LoginResponseEntity>('Invalid login response.');
+      }
+
+      await _saveSession(
+        token: accessToken,
+        id: user.id,
+        email: user.email,
+        phone: user.phone,
+        fullName: user.fullName,
       );
 
-      return SuccessResponse(loginEntity);
+      return SuccessResponse<LoginResponseEntity>(loginEntity);
     } on Exception catch (e) {
-      return ApiErrorHandler.handleException(e);
+      return ApiErrorHandler.handleException<LoginResponseEntity>(e);
     }
   }
 
-  // Register
+  // ==================== REGISTER ====================
+
   @override
   Future<BaseResponse<RegisterResponseEntity>> register(
     RegisterRequestEntity params,
@@ -79,25 +94,30 @@ class AuthRepositoryImpl implements AuthRepositories {
         deviceId: deviceId,
       );
 
-      final response = await _remoteDataSource.register(request);
-      final registerEntity = response.toEntity();
-
+      final responseModel = await _remoteDataSource.register(request);
+      final registerEntity = responseModel.toEntity();
       final registerData = registerEntity.data;
 
       if (registerData == null) {
-        throw Exception('Register response data is empty');
+        return ErrorResponse<RegisterResponseEntity>(registerEntity.message);
       }
 
-      await _sessionService.saveTokens(
+      await _saveSession(
         token: registerData.accessToken,
-        refreshToken: registerData.refreshToken,
+        id: registerData.user.id,
+        email: registerData.user.email,
+        phone: registerData.user.phone,
+        fullName: registerData.user.fullName,
+        twoFactorEnabled: false,
       );
 
-      return SuccessResponse(registerEntity);
+      return SuccessResponse<RegisterResponseEntity>(registerEntity);
     } on Exception catch (e) {
-      return ApiErrorHandler.handleException(e);
+      return ApiErrorHandler.handleException<RegisterResponseEntity>(e);
     }
   }
+
+  // ==================== FORGOT PASSWORD ====================
 
   @override
   Future<BaseResponse<void>> forgotPassword({
@@ -111,14 +131,18 @@ class AuthRepositoryImpl implements AuthRepositories {
       );
 
       if (!response.success) {
-        return ErrorResponse(response.message ?? 'Email is not registered');
+        return ErrorResponse<void>(
+          response.message ?? 'Email is not registered',
+        );
       }
 
-      return SuccessResponse(null);
-    } on Exception catch (exception) {
-      return ApiErrorHandler.handleException<void>(exception);
+      return SuccessResponse<void>(null);
+    } on Exception catch (e) {
+      return ApiErrorHandler.handleException<void>(e);
     }
   }
+
+  // ==================== RESET PASSWORD ====================
 
   @override
   Future<BaseResponse<void>> resetPassword({
@@ -136,27 +160,100 @@ class AuthRepositoryImpl implements AuthRepositories {
       );
 
       if (!response.success) {
-        return ErrorResponse(response.message);
+        return ErrorResponse<void>(response.message);
       }
 
-      return SuccessResponse(null);
-    } on Exception catch (exception) {
-      return ApiErrorHandler.handleException<void>(exception);
+      return SuccessResponse<void>(null);
+    } on Exception catch (e) {
+      return ApiErrorHandler.handleException<void>(e);
     }
   }
 
-  // @override
-  // Future<BaseResponse<Map<String, dynamic>>> verifyOtp({
-  //   required String email,
-  //   required String otp,
-  // }) async {
-  //   try {
-  //     VerifyOtpResponseDto verifyOtpResponse = await _remoteDataSource
-  //         .verifyOtp(email: email, otp: otp);
+  // ==================== VERIFY TWO FACTOR ====================
 
-  //     return SuccessResponse<Map<String, dynamic>>(verifyOtpResponse.data);
-  //   } on Exception catch (exception) {
-  //     return ApiErrorHandler.handleException<Map<String, dynamic>>(exception);
-  //   }
-  // }
+  @override
+  Future<BaseResponse<LoginResponseEntity>> verifyTwoFactor(
+    TwoFactorRequestEntity params,
+  ) async {
+    try {
+      final deviceId = await _deviceIdService.getDeviceId();
+
+      final request = TwoFactorRequestModel(
+        email: params.email,
+        phone: params.phone,
+        twoFactorCode: params.twoFactorCode,
+        challengeId: params.challengeId,
+        deviceId: deviceId,
+      );
+
+      final responseModel = await _remoteDataSource.verifyTwoFactor(request);
+
+      final responseEntity = responseModel.toEntity();
+      final loginData = responseEntity.data;
+
+      if (!responseEntity.success || loginData == null) {
+        return ErrorResponse<LoginResponseEntity>(responseEntity.message);
+      }
+
+      final accessToken = loginData.accessToken;
+      final user = loginData.user;
+
+      if (loginData.twoFactorRequired ||
+          accessToken == null ||
+          accessToken.trim().isEmpty ||
+          user == null) {
+        return ErrorResponse<LoginResponseEntity>(
+          'Invalid two-factor authentication response.',
+        );
+      }
+
+      await _saveSession(
+        token: accessToken,
+        id: user.id,
+        email: user.email,
+        phone: user.phone,
+        fullName: user.fullName,
+        twoFactorEnabled: true,
+      );
+
+      return SuccessResponse<LoginResponseEntity>(responseEntity);
+    } on Exception catch (e) {
+      return ApiErrorHandler.handleException<LoginResponseEntity>(e);
+    }
+  }
+
+  // ==================== SAVE SESSION ====================
+
+  Future<void> _saveSession({
+    required String token,
+    required String id,
+    String? email,
+    String? phone,
+    String? fullName,
+    bool? twoFactorEnabled,
+  }) async {
+    if (token.trim().isEmpty) {
+      throw Exception('Cannot save session: access token is empty.');
+    }
+
+    await _sessionService.saveAccessToken(token: token);
+
+    await _sessionService.saveUserData(
+      id: id,
+      email: email ?? '',
+      phone: phone ?? '',
+      fullName: fullName ?? '',
+    );
+
+    // Save 2FA status only when explicitly provided.
+    if (twoFactorEnabled != null) {
+      await _sessionService.saveTwoFactorStatus(twoFactorEnabled);
+    }
+
+    final savedToken = await _sessionService.getToken();
+
+    if (savedToken.isEmpty) {
+      throw Exception('Session saving failed: access token not found.');
+    }
+  }
 }

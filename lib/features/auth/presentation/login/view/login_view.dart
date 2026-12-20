@@ -10,7 +10,7 @@ import 'package:estehlaky/core/utils/language_toggle_switch.dart';
 import 'package:estehlaky/features/auth/presentation/login/cubit/login_cubit.dart';
 import 'package:estehlaky/features/auth/presentation/login/cubit/login_state.dart';
 import 'package:estehlaky/features/auth/presentation/login/view/widgets/top_left_wave_painter.dart';
-import 'package:estehlaky/shared/settings/language_cubit.dart';
+import 'package:estehlaky/shared/theme_settings/language_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,7 +36,6 @@ class _LoginViewState extends State<LoginView> {
     super.dispose();
   }
 
-  // Login Function
   void _login() {
     final identifier = _identifierController.text.trim();
     final password = _passwordController.text;
@@ -46,11 +45,9 @@ class _LoginViewState extends State<LoginView> {
         context,
         message: AppLocalizations.of(context).enterEmailPhonePassword,
       );
-
       return;
     }
 
-    // Determine whether the identifier is an email or phone number.
     final isEmail = identifier.contains('@');
 
     context.read<LoginCubit>().login(
@@ -72,26 +69,61 @@ class _LoginViewState extends State<LoginView> {
 
     return BlocConsumer<LoginCubit, LoginState>(
       listenWhen: (previous, current) => previous.login != current.login,
-
       listener: (context, state) {
+        if (state.login.isLoading) return;
+
         final errorMessage = state.login.errorMessage;
 
         if (errorMessage != null) {
           AppSnackBar.showError(context, message: errorMessage);
+          return;
         }
 
-        if (!state.login.isLoading && state.login.data != null) {
-          context.go(AppRoutes.home);
+        final response = state.login.data;
+
+        if (response == null || !response.success) return;
+
+        final loginData = response.data;
+
+        if (loginData == null) {
+          AppSnackBar.showError(context, message: response.message);
+          return;
         }
+
+        if (loginData.twoFactorRequired) {
+          final challengeId = loginData.challengeId;
+
+          if (challengeId == null || challengeId.trim().isEmpty) {
+            AppSnackBar.showError(
+              context,
+              message: 'Verification challenge is missing. Please login again.',
+            );
+            return;
+          }
+
+          final identifier = _identifierController.text.trim();
+          final isEmail = identifier.contains('@');
+
+          context.push(
+            AppRoutes.twoFactor,
+            extra: {
+              'email': isEmail ? identifier : null,
+              'phone': isEmail ? null : identifier,
+              'challengeId': challengeId,
+            },
+          );
+
+          return;
+        }
+
+        context.go(AppRoutes.home);
       },
-
       builder: (context, state) {
         final isLoading = state.login.isLoading;
 
         return Scaffold(
           body: Stack(
             children: [
-              // Background wave
               Positioned(
                 top: 0,
                 left: 0,
@@ -100,31 +132,26 @@ class _LoginViewState extends State<LoginView> {
                   painter: TopLeftWavePainter(),
                 ),
               ),
-
               LayoutBuilder(
                 builder: (context, constraints) {
                   final screenWidth = constraints.maxWidth;
 
-                  // Responsive horizontal padding
                   final horizontalPadding = screenWidth < 360
                       ? 18.0
                       : screenWidth < 600
                       ? 28.0
                       : 40.0;
 
-                  // Limit form width on tablets / large screens
                   final contentWidth = screenWidth > 600
                       ? 500.0
                       : screenWidth - (horizontalPadding * 2);
 
-                  // Responsive logo size
                   final logoSize = screenWidth < 360
                       ? 90.0
                       : screenWidth < 600
                       ? 105.0
                       : 120.0;
 
-                  // Responsive spacing
                   final topSpacing = screenWidth < 360
                       ? 24.0
                       : screenWidth < 600
@@ -145,8 +172,6 @@ class _LoginViewState extends State<LoginView> {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             SizedBox(height: topSpacing),
-
-                            // Logo
                             SizedBox(
                               width: logoSize,
                               height: logoSize,
@@ -155,10 +180,7 @@ class _LoginViewState extends State<LoginView> {
                                 fit: BoxFit.contain,
                               ),
                             ),
-
                             SizedBox(height: screenWidth < 600 ? 10 : 14),
-
-                            // App name
                             Text(
                               localization.appName,
                               textAlign: TextAlign.center,
@@ -173,10 +195,7 @@ class _LoginViewState extends State<LoginView> {
                                 color: colors.onSurface,
                               ),
                             ),
-
                             const SizedBox(height: 6),
-
-                            // Subtitle
                             Text(
                               localization.electricityUnderstood,
                               textAlign: TextAlign.center,
@@ -191,10 +210,7 @@ class _LoginViewState extends State<LoginView> {
                                 color: colors.onSurfaceVariant,
                               ),
                             ),
-
                             SizedBox(height: screenWidth < 600 ? 24 : 32),
-
-                            // Welcome
                             Text(
                               localization.welcomeBack,
                               textAlign: TextAlign.center,
@@ -209,30 +225,21 @@ class _LoginViewState extends State<LoginView> {
                                 color: colors.onSurface,
                               ),
                             ),
-
                             SizedBox(height: screenWidth < 600 ? 20 : 26),
-
-                            // Email / Phone
                             CustomTextField(
                               controller: _identifierController,
                               hintText: localization.emailOrPhone,
                               icon: Icons.person_outline,
                               keyboardType: TextInputType.text,
                             ),
-
                             const SizedBox(height: 16),
-
-                            // Password
                             CustomTextField(
                               controller: _passwordController,
                               hintText: localization.password,
                               icon: Icons.lock,
                               isPassword: true,
                             ),
-
                             const SizedBox(height: 12),
-
-                            // Forgot password
                             Align(
                               alignment: AlignmentDirectional.center,
                               child: TextButton(
@@ -256,10 +263,7 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ),
                             ),
-
                             const SizedBox(height: 12),
-
-                            // Sign in
                             AbsorbPointer(
                               absorbing: isLoading,
                               child: AppGradientButton(
@@ -268,10 +272,7 @@ class _LoginViewState extends State<LoginView> {
                                 isLoading: isLoading,
                               ),
                             ),
-
                             SizedBox(height: screenWidth < 600 ? 20 : 26),
-
-                            // Or divider
                             Row(
                               children: [
                                 Expanded(
@@ -306,10 +307,7 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ],
                             ),
-
                             const SizedBox(height: 20),
-
-                            // Google sign in
                             GestureDetector(
                               onTap: () {},
                               child: Container(
@@ -332,10 +330,7 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ),
                             ),
-
                             SizedBox(height: screenWidth < 600 ? 22 : 28),
-
-                            // Create account
                             GestureDetector(
                               onTap: () {
                                 context.push(AppRoutes.signUp);
@@ -364,7 +359,6 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ),
                             ),
-
                             const SizedBox(height: 20),
                           ],
                         ),
@@ -373,8 +367,6 @@ class _LoginViewState extends State<LoginView> {
                   );
                 },
               ),
-
-              // Language switch
               Positioned(
                 top: 35,
                 right: 20,

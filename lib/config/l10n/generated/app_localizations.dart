@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @electricityUnderstood.
   ///
   /// In en, this message translates to:
-  /// **'Electricity, understood'**
+  /// **'Electricity, simply put'**
   String get electricityUnderstood;
 
   /// No description provided for @welcomeBack.
@@ -445,6 +445,426 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to Login'**
   String get goToLogin;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insights;
+
+  /// No description provided for @alerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get alerts;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @manageHomesAndMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Homes & Meters'**
+  String get manageHomesAndMeters;
+
+  /// No description provided for @notificationsAndAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications & Alerts'**
+  String get notificationsAndAlerts;
+
+  /// No description provided for @subscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get subscriptions;
+
+  /// No description provided for @securityAndPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Security & Privacy'**
+  String get securityAndPrivacy;
+
+  /// No description provided for @helpAndSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get helpAndSupport;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About App'**
+  String get aboutApp;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfile;
+
+  /// No description provided for @twoFactorAuthentication.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-Factor Authentication'**
+  String get twoFactorAuthentication;
+
+  /// No description provided for @twoFactorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an extra layer of security to your Estehlaky account.\nEnter the verification code sent to you.'**
+  String get twoFactorDescription;
+
+  /// No description provided for @twoFactorInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll receive a verification code via email when you log in from a new device.'**
+  String get twoFactorInfo;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @choosePreferredTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your preferred app theme'**
+  String get choosePreferredTheme;
+
+  /// No description provided for @selectAppLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your app language'**
+  String get selectAppLanguage;
+
+  /// No description provided for @privacyPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy is our priority'**
+  String get privacyPriority;
+
+  /// No description provided for @privacyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We use industry-standard security measures to protect your data.'**
+  String get privacyDescription;
+
+  /// No description provided for @confirmEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Email'**
+  String get confirmEmailTitle;
+
+  /// No description provided for @confirmEmailDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email address to keep your account secure'**
+  String get confirmEmailDescription;
+
+  /// No description provided for @verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verified;
+
+  /// No description provided for @notVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Verified'**
+  String get notVerified;
+
+  /// No description provided for @failedToSendVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send verification code'**
+  String get failedToSendVerificationCode;
+
+  /// No description provided for @emailVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verification failed'**
+  String get emailVerificationFailed;
+
+  /// No description provided for @verifyYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Your Email'**
+  String get verifyYourEmail;
+
+  /// No description provided for @enterEmailVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit verification code sent to your email.'**
+  String get enterEmailVerificationCode;
+
+  /// No description provided for @disableTwoFactorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable Two-Factor Authentication'**
+  String get disableTwoFactorTitle;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Password'**
+  String get currentPassword;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices & Active Sessions'**
+  String get devicesTitle;
+
+  /// No description provided for @manageDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Your Devices'**
+  String get manageDevices;
+
+  /// No description provided for @manageDevicesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review devices signed in to your account and manage your active sessions.'**
+  String get manageDevicesDescription;
+
+  /// No description provided for @activeSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Sessions'**
+  String get activeSessions;
+
+  /// No description provided for @sessionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No sessions} =1{1 session} other{{count} sessions}}'**
+  String sessionsCount(num count);
+
+  /// No description provided for @signOutDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out device?'**
+  String get signOutDeviceTitle;
+
+  /// No description provided for @signOutDeviceConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out this session?'**
+  String get signOutDeviceConfirmation;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Session signed out successfully.'**
+  String get signOutSuccess;
+
+  /// No description provided for @signOutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to sign out.'**
+  String get signOutFailed;
+
+  /// No description provided for @lastActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Last active'**
+  String get lastActive;
+
+  /// No description provided for @ipAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'IP Address'**
+  String get ipAddress;
+
+  /// No description provided for @started.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get started;
+
+  /// No description provided for @unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknown;
+
+  /// No description provided for @unknownPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown platform'**
+  String get unknownPlatform;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
+  String minutesAgo(num count);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String hoursAgo(num count);
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String daysAgo(num count);
+
+  /// No description provided for @postmanDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Postman'**
+  String get postmanDevice;
+
+  /// No description provided for @androidDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Android Device'**
+  String get androidDevice;
+
+  /// No description provided for @iphoneDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone'**
+  String get iphoneDevice;
+
+  /// No description provided for @windowsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows Device'**
+  String get windowsDevice;
+
+  /// No description provided for @macDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Mac Device'**
+  String get macDevice;
+
+  /// No description provided for @linuxDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux Device'**
+  String get linuxDevice;
+
+  /// No description provided for @flutterDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Flutter App'**
+  String get flutterDevice;
+
+  /// No description provided for @unknownDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Device'**
+  String get unknownDevice;
+
+  /// No description provided for @unfamiliarSessionWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'If you notice an unfamiliar session, sign it out immediately and consider changing your password.'**
+  String get unfamiliarSessionWarning;
+
+  /// No description provided for @failedToLoadSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load sessions.'**
+  String get failedToLoadSessions;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @noActiveSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No Active Sessions'**
+  String get noActiveSessions;
+
+  /// No description provided for @noActiveSessionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'There are currently no active sessions associated with your account.'**
+  String get noActiveSessionsDescription;
+
+  /// No description provided for @manageDevicesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage devices signed in to your account'**
+  String get manageDevicesSubtitle;
+
+  /// No description provided for @twoFactorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-Factor Authentication'**
+  String get twoFactorTitle;
+
+  /// No description provided for @verificationMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification method'**
+  String get verificationMethod;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @sms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get sms;
+
+  /// No description provided for @enterVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter verification code'**
+  String get enterVerificationCode;
+
+  /// No description provided for @incompleteVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the complete verification code.'**
+  String get incompleteVerificationCode;
+
+  /// No description provided for @verifyAndContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & Continue'**
+  String get verifyAndContinue;
 }
 
 class _AppLocalizationsDelegate

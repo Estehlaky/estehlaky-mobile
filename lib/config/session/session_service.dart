@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:estehlaky/config/storage/secure_storage_service.dart';
 import 'package:estehlaky/core/constant/app_constants.dart';
+import 'package:estehlaky/features/auth/data/models/login_model/login_user_model.dart';
 import 'package:injectable/injectable.dart';
 
 @lazySingleton
@@ -7,57 +10,23 @@ class SessionService {
   final SecureStorageService _secureStorage;
 
   String? _inMemoryToken;
-  String? _inMemoryRefreshToken;
+
+  static const String _userDataKey = 'user_data';
+  static const String _twoFactorEnabledKey = 'two_factor_enabled';
 
   SessionService(this._secureStorage);
 
-  Future<void> setGuestMode(bool value) async {
-    if (value) {
-      _inMemoryToken = null;
-      _inMemoryRefreshToken = null;
-
-      await _secureStorage.delete(AppConstants.storageTokenKey);
-      await _secureStorage.delete(AppConstants.storageRefreshTokenKey);
+  Future<void> saveAccessToken({required String token}) async {
+    if (token.trim().isEmpty) {
+      throw ArgumentError('Access token cannot be empty');
     }
 
-    await _secureStorage.save(AppConstants.guestModeKey, value.toString());
-  }
-
-  Future<bool> isGuest() async {
-    final value = await _secureStorage.get(AppConstants.guestModeKey);
-    return value == 'true';
-  }
-
-  Future<void> saveTokens({
-    required String token,
-    required String refreshToken,
-  }) async {
-    _inMemoryToken = token;
-    _inMemoryRefreshToken = refreshToken;
-
     await _secureStorage.save(AppConstants.storageTokenKey, token);
-
-    await _secureStorage.save(
-      AppConstants.storageRefreshTokenKey,
-      refreshToken,
-    );
-
-    await _secureStorage.save(AppConstants.guestModeKey, 'false');
+    _inMemoryToken = token;
   }
 
-  Future<void> updateTokens({
-    required String token,
-    required String refreshToken,
-  }) async {
-    _inMemoryToken = token;
-    _inMemoryRefreshToken = refreshToken;
-
-    await _secureStorage.save(AppConstants.storageTokenKey, token);
-
-    await _secureStorage.save(
-      AppConstants.storageRefreshTokenKey,
-      refreshToken,
-    );
+  Future<void> updateAccessToken({required String token}) async {
+    await saveAccessToken(token: token);
   }
 
   Future<String> getToken() async {
@@ -65,37 +34,62 @@ class SessionService {
       return _inMemoryToken!;
     }
 
-    final storedToken = await _secureStorage.get(AppConstants.storageTokenKey);
+    final token = await _secureStorage.get(AppConstants.storageTokenKey);
 
-    if (storedToken.isNotEmpty) {
-      _inMemoryToken = storedToken;
-    }
-
-    return storedToken;
+    _inMemoryToken = token.isEmpty ? null : token;
+    return token;
   }
 
-  Future<String> getRefreshToken() async {
-    if (_inMemoryRefreshToken?.isNotEmpty == true) {
-      return _inMemoryRefreshToken!;
-    }
+  Future<void> saveUserData({
+    required String id,
+    required String email,
+    required String phone,
+    required String fullName,
+  }) async {
+    final userData = {
+      'id': id,
+      'email': email,
+      'phone': phone,
+      'fullName': fullName,
+    };
 
-    final storedRefreshToken = await _secureStorage.get(
-      AppConstants.storageRefreshTokenKey,
-    );
-
-    if (storedRefreshToken.isNotEmpty) {
-      _inMemoryRefreshToken = storedRefreshToken;
-    }
-
-    return storedRefreshToken;
+    await _secureStorage.save(_userDataKey, jsonEncode(userData));
   }
+
+  Future<LoginUserModel?> getUserData() async {
+    final userData = await _secureStorage.get(_userDataKey);
+
+    if (userData.isEmpty) return null;
+
+    final decodedData = jsonDecode(userData);
+
+    if (decodedData is! Map<String, dynamic>) {
+      return null;
+    }
+
+    return LoginUserModel.fromJson(decodedData);
+  }
+
+  // ==================== TWO FACTOR STATUS ====================
+
+  Future<void> saveTwoFactorStatus(bool isEnabled) async {
+    await _secureStorage.save(_twoFactorEnabledKey, isEnabled.toString());
+  }
+
+  Future<bool> getTwoFactorStatus() async {
+    final value = await _secureStorage.get(_twoFactorEnabledKey);
+
+    return value == 'true';
+  }
+
+  // ==================== CLEAR SESSION ====================
 
   Future<void> clearSession() async {
     _inMemoryToken = null;
-    _inMemoryRefreshToken = null;
 
     await _secureStorage.delete(AppConstants.storageTokenKey);
     await _secureStorage.delete(AppConstants.storageRefreshTokenKey);
-    await _secureStorage.delete(AppConstants.guestModeKey);
+    await _secureStorage.delete(_userDataKey);
+    await _secureStorage.delete(_twoFactorEnabledKey);
   }
 }

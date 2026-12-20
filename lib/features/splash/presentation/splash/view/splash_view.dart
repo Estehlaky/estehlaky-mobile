@@ -128,14 +128,6 @@ class _SplashViewState extends State<SplashView>
     }
 
     // 2. Check guest mode
-    final isGuest = await widget.sessionService.isGuest();
-
-    if (!mounted) return;
-
-    if (isGuest) {
-      context.go(AppRoutes.home);
-      return;
-    }
 
     // 3. Check saved access token
     final token = await widget.sessionService.getToken();

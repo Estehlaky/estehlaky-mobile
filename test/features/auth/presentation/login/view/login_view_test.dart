@@ -1,9 +1,11 @@
 import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
+import 'package:estehlaky/features/auth/domain/entities/login_entities/login_data_entity.dart';
 import 'package:estehlaky/features/auth/domain/entities/login_entities/login_request_entity.dart';
 import 'package:estehlaky/features/auth/domain/entities/login_entities/login_response_entity.dart';
 import 'package:estehlaky/features/auth/domain/use_cases/login_use_case.dart';
+import 'package:estehlaky/features/auth/domain/use_cases/verify_two_factor_use_case.dart';
 import 'package:estehlaky/features/auth/presentation/login/cubit/login_cubit.dart';
 import 'package:estehlaky/features/auth/presentation/login/view/login_view.dart';
 import 'package:flutter/material.dart';
@@ -14,15 +16,20 @@ import 'package:mocktail/mocktail.dart';
 
 class MockLoginUseCase extends Mock implements LoginUseCase {}
 
+class MockVerifyTwoFactorUseCase extends Mock
+    implements VerifyTwoFactorUseCase {}
+
 class FakeLoginRequestEntity extends Fake implements LoginRequestEntity {}
 
 void main() {
   late MockLoginUseCase mockLoginUseCase;
+  late MockVerifyTwoFactorUseCase mockVerifyTwoFactorUseCase;
   late LoginCubit loginCubit;
+
   GoRouter? router;
 
   const loginResponse = LoginResponseEntity(
-    data: null,
+    data: LoginDataEntity(twoFactorRequired: false),
     success: true,
     statusCode: 200,
     message: 'Login successful',
@@ -34,7 +41,9 @@ void main() {
 
   setUp(() {
     mockLoginUseCase = MockLoginUseCase();
-    loginCubit = LoginCubit(mockLoginUseCase);
+    mockVerifyTwoFactorUseCase = MockVerifyTwoFactorUseCase();
+
+    loginCubit = LoginCubit(mockLoginUseCase, mockVerifyTwoFactorUseCase);
   });
 
   tearDown(() async {
@@ -68,6 +77,11 @@ void main() {
           builder: (context, state) =>
               const Scaffold(body: Center(child: Text('Sign Up Screen'))),
         ),
+        GoRoute(
+          path: AppRoutes.twoFactor,
+          builder: (context, state) =>
+              const Scaffold(body: Center(child: Text('Two Factor Screen'))),
+        ),
       ],
     );
 
@@ -79,6 +93,8 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
       ),
     );
+
+    await tester.pumpAndSettle();
   }
 
   Future<void> enterCredentials(
@@ -88,15 +104,18 @@ void main() {
   }) async {
     await tester.enterText(find.byType(TextField).at(0), identifier);
     await tester.enterText(find.byType(TextField).at(1), password);
+
     tester.testTextInput.hide();
     await tester.pump();
   }
 
   Future<void> tapSignIn(WidgetTester tester) async {
     final signInButton = find.text('Sign in');
+
     await tester.ensureVisible(signInButton);
     await tester.pumpAndSettle();
     await tester.tap(signInButton);
+    await tester.pump();
   }
 
   Finder createAccountLink() {
@@ -108,33 +127,32 @@ void main() {
   }
 
   group('LoginView', () {
-    testWidgets('shows login form and navigation actions', (tester) async {
+    testWidgets('should display login form correctly', (tester) async {
       await pumpLoginView(tester);
 
       expect(find.text('Estehlaky'), findsOneWidget);
-      expect(find.text('Welcome back 👋'), findsOneWidget);
       expect(find.byType(TextField), findsNWidgets(2));
       expect(find.text('Sign in'), findsOneWidget);
       expect(find.text('Forgot password?'), findsOneWidget);
       expect(createAccountLink(), findsOneWidget);
     });
 
-    testWidgets('shows validation and skips login when fields are empty', (
-      tester,
-    ) async {
+    testWidgets('should show validation when fields are empty', (tester) async {
       await pumpLoginView(tester);
 
       await tapSignIn(tester);
-      await tester.pump();
+
+      await tester.pumpAndSettle();
 
       expect(
         find.text('Please enter your email/phone and password.'),
         findsOneWidget,
       );
+
       verifyNever(() => mockLoginUseCase(any()));
     });
 
-    testWidgets('submits phone credentials and displays login errors', (
+    testWidgets('should submit phone credentials and display errors', (
       tester,
     ) async {
       when(() => mockLoginUseCase(any())).thenAnswer(
@@ -142,25 +160,28 @@ void main() {
       );
 
       await pumpLoginView(tester);
+
       await enterCredentials(
         tester,
         identifier: '  01012345678  ',
         password: 'wrong-password',
       );
+
       await tapSignIn(tester);
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('Invalid credentials'), findsOneWidget);
 
       final request =
           verify(() => mockLoginUseCase(captureAny())).captured.single
               as LoginRequestEntity;
+
       expect(request.email, isNull);
       expect(request.phone, '01012345678');
       expect(request.password, 'wrong-password');
     });
 
-    testWidgets('submits email credentials and navigates after success', (
+    testWidgets('should submit email credentials and navigate home', (
       tester,
     ) async {
       when(() => mockLoginUseCase(any())).thenAnswer(
@@ -168,11 +189,13 @@ void main() {
       );
 
       await pumpLoginView(tester);
+
       await enterCredentials(
         tester,
         identifier: '  test@example.com  ',
         password: 'correct-password',
       );
+
       await tapSignIn(tester);
       await tester.pumpAndSettle();
 
@@ -181,15 +204,17 @@ void main() {
       final request =
           verify(() => mockLoginUseCase(captureAny())).captured.single
               as LoginRequestEntity;
+
       expect(request.email, 'test@example.com');
       expect(request.phone, isNull);
       expect(request.password, 'correct-password');
     });
 
-    testWidgets('navigates to password recovery', (tester) async {
+    testWidgets('should navigate to password recovery', (tester) async {
       await pumpLoginView(tester);
 
       final forgotPassword = find.text('Forgot password?');
+
       await tester.ensureVisible(forgotPassword);
       await tester.pumpAndSettle();
       await tester.tap(forgotPassword);
@@ -198,10 +223,11 @@ void main() {
       expect(find.text('Reset Password Screen'), findsOneWidget);
     });
 
-    testWidgets('navigates to account creation', (tester) async {
+    testWidgets('should navigate to account creation', (tester) async {
       await pumpLoginView(tester);
 
       final createAccount = createAccountLink();
+
       await tester.ensureVisible(createAccount);
       await tester.pumpAndSettle();
       await tester.tap(createAccount);

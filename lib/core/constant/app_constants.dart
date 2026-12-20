@@ -9,6 +9,9 @@ abstract final class AppConstants {
   static const String contentTypeHeaderKey = 'Content-Type';
   static const String applicationJson = 'application/json';
   static const String refreshTokenKey = 'refreshToken';
+  static const String requestWithX = 'X-Requested-With';
+  static const String httprequestxml = 'XMLHttpRequest';
+
   static const String tokenKey = 'token';
   static const String dataKey = 'data';
   static const String statusKey = 'status';

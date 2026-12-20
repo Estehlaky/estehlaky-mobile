@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:estehlaky/core/constant/endpoints.dart';
+import 'package:estehlaky/features/auth/data/models/2fa/two_factor_request_model.dart';
+import 'package:estehlaky/features/auth/data/models/2fa/two_factor_response_model.dart';
 import 'package:estehlaky/features/auth/data/models/forget_password_models/forget_password_request_dto.dart';
 import 'package:estehlaky/features/auth/data/models/forget_password_models/forget_password_response_dto.dart';
 import 'package:estehlaky/features/auth/data/models/forget_password_models/reset_password_request_dto.dart';
@@ -18,9 +20,10 @@ part 'auth_api_client.g.dart';
 abstract class AuthApiClient {
   @factoryMethod
   factory AuthApiClient(Dio dio) = _AuthApiClient;
-
   @POST(Endpoints.login)
-  Future<LoginResponseModel> login(@Body() LoginRequestModel request);
+  Future<HttpResponse<LoginResponseModel>> login(
+    @Body() LoginRequestModel request,
+  );
   @POST(Endpoints.register)
   Future<RegisterResponseModel> register(@Body() RegisterRequestModel request);
   @POST(Endpoints.forgetPassword)
@@ -31,5 +34,10 @@ abstract class AuthApiClient {
   @POST(Endpoints.resetPassword)
   Future<ResetPasswordResponseDto> resetPassword(
     @Body() ResetPasswordRequestDto request,
+  );
+
+  @POST(Endpoints.twoFactorLogin)
+  Future<TwoFactorResponseModel> verifyTwoFactor(
+    @Body() TwoFactorRequestModel request,
   );
 }

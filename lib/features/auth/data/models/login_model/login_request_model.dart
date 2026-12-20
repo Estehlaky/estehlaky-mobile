@@ -10,7 +10,7 @@ class LoginRequestModel {
   final String? deviceId;
 
   const LoginRequestModel({
-    required this.email,
+    this.email,
     this.phone,
     required this.password,
     this.deviceId,

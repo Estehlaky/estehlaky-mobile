@@ -1,5 +1,5 @@
-import 'package:estehlaky/features/auth/domain/entities/login_entities/login_data_entity.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:estehlaky/features/auth/domain/entities/login_entities/login_data_entity.dart';
 
 import 'login_user_model.dart';
 
@@ -7,18 +7,20 @@ part 'login_data_model.g.dart';
 
 @JsonSerializable()
 class LoginDataModel {
-  final String accessToken;
-  final DateTime accessTokenExpiresAt;
-  final String refreshToken;
-  final DateTime refreshTokenExpiresAt;
-  final LoginUserModel user;
+  final bool twoFactorRequired;
+  final String? challenge;
+  final DateTime? expiresAt;
+  final String? accessToken;
+  final DateTime? accessTokenExpiresAt;
+  final LoginUserModel? user;
 
   const LoginDataModel({
-    required this.accessToken,
-    required this.accessTokenExpiresAt,
-    required this.refreshToken,
-    required this.refreshTokenExpiresAt,
-    required this.user,
+    this.twoFactorRequired = false,
+    this.challenge,
+    this.expiresAt,
+    this.accessToken,
+    this.accessTokenExpiresAt,
+    this.user,
   });
 
   factory LoginDataModel.fromJson(Map<String, dynamic> json) =>
@@ -28,11 +30,12 @@ class LoginDataModel {
 
   LoginDataEntity toEntity() {
     return LoginDataEntity(
+      twoFactorRequired: twoFactorRequired,
+      challengeId: challenge,
+      expiresAt: expiresAt,
       accessToken: accessToken,
       accessTokenExpiresAt: accessTokenExpiresAt,
-      refreshToken: refreshToken,
-      refreshTokenExpiresAt: refreshTokenExpiresAt,
-      user: user.toEntity(),
+      user: user?.toEntity(),
     );
   }
 }

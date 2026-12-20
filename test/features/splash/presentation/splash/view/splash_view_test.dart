@@ -22,8 +22,6 @@ void main() {
     mockHasSeenOnboarding = MockHasSeenOnboardingUseCase();
     mockSessionService = MockSessionService();
 
-    when(() => mockSessionService.isGuest()).thenAnswer((_) async => false);
-
     when(() => mockSessionService.getToken()).thenAnswer((_) async => '');
   });
 
