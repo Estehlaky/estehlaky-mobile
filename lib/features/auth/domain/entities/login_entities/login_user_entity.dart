@@ -2,9 +2,9 @@ import 'package:equatable/equatable.dart';
 
 class LoginUserEntity extends Equatable {
   final String id;
-  final String email;
-  final String phone;
-  final String fullName;
+  final String? email;
+  final String? phone;
+  final String? fullName;
   final String preferredLanguage;
   final String theme;
 
@@ -18,7 +18,7 @@ class LoginUserEntity extends Equatable {
   });
 
   @override
-  List<Object> get props => [
+  List<Object?> get props => [
     id,
     email,
     phone,

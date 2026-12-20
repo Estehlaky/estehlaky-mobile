@@ -5,7 +5,7 @@ import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/ui/app_theme.dart';
 import 'package:estehlaky/core/ui/theme_cubit.dart';
 import 'package:estehlaky/firebase_options.dart';
-import 'package:estehlaky/shared/settings/language_cubit.dart';
+import 'package:estehlaky/shared/theme_settings/language_cubit.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

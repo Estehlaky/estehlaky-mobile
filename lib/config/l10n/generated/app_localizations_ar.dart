@@ -118,7 +118,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get verify => 'تحقق';
+  String get verify => 'تأكيد';
 
   @override
   String get back => 'رجوع';
@@ -189,4 +189,267 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goToLogin => 'الانتقال إلى تسجيل الدخول';
+
+  @override
+  String get home => 'الرئيسية';
+
+  @override
+  String get insights => 'الإحصائيات';
+
+  @override
+  String get alerts => 'التنبيهات';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get manageHomesAndMeters => 'إدارة المنازل والعدادات';
+
+  @override
+  String get notificationsAndAlerts => 'الإشعارات والتنبيهات';
+
+  @override
+  String get subscriptions => 'الاشتراكات';
+
+  @override
+  String get securityAndPrivacy => 'الأمان والخصوصية';
+
+  @override
+  String get helpAndSupport => 'المساعدة والدعم';
+
+  @override
+  String get aboutApp => 'عن التطبيق';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get twoFactorAuthentication => 'المصادقة الثنائية';
+
+  @override
+  String get twoFactorDescription =>
+      'أضف طبقة إضافية من الأمان إلى حسابك في استهلاكي.\nأدخل رمز التحقق الذي تم إرساله إليك.';
+
+  @override
+  String get twoFactorInfo =>
+      'ستتلقى رمز تحقق عبر البريد الإلكتروني عند تسجيل الدخول من جهاز جديد.';
+
+  @override
+  String get theme => 'المظهر';
+
+  @override
+  String get choosePreferredTheme => 'اختر المظهر المفضل للتطبيق';
+
+  @override
+  String get selectAppLanguage => 'اختر لغة التطبيق';
+
+  @override
+  String get privacyPriority => 'خصوصيتك هي أولويتنا';
+
+  @override
+  String get privacyDescription => 'نستخدم معايير أمان متقدمة لحماية بياناتك.';
+
+  @override
+  String get confirmEmailTitle => 'تأكيد البريد الإلكتروني';
+
+  @override
+  String get confirmEmailDescription =>
+      'قم بتأكيد بريدك الإلكتروني للحفاظ على أمان حسابك';
+
+  @override
+  String get verified => 'تم التحقق';
+
+  @override
+  String get notVerified => 'لم يتم التحقق';
+
+  @override
+  String get failedToSendVerificationCode => 'فشل إرسال رمز التحقق';
+
+  @override
+  String get emailVerificationFailed => 'فشل التحقق من البريد الإلكتروني';
+
+  @override
+  String get verifyYourEmail => 'تأكيد بريدك الإلكتروني';
+
+  @override
+  String get enterEmailVerificationCode =>
+      'أدخل رمز التحقق المكون من 6 أرقام الذي تم إرساله إلى بريدك الإلكتروني.';
+
+  @override
+  String get disableTwoFactorTitle => 'إيقاف المصادقة الثنائية';
+
+  @override
+  String get currentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get devicesTitle => 'الأجهزة والجلسات النشطة';
+
+  @override
+  String get manageDevices => 'إدارة أجهزتك';
+
+  @override
+  String get manageDevicesDescription =>
+      'راجع الأجهزة المسجل دخولها إلى حسابك وأدر جلساتك النشطة.';
+
+  @override
+  String get activeSessions => 'الجلسات النشطة';
+
+  @override
+  String sessionsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جلسة',
+      many: '$count جلسة',
+      few: '$count جلسات',
+      two: 'جلستان',
+      one: 'جلسة واحدة',
+      zero: 'لا توجد جلسات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get signOutDeviceTitle => 'تسجيل الخروج من الجهاز؟';
+
+  @override
+  String get signOutDeviceConfirmation =>
+      'هل أنت متأكد أنك تريد تسجيل الخروج من هذه الجلسة؟';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get signOutSuccess => 'تم تسجيل الخروج من الجلسة بنجاح.';
+
+  @override
+  String get signOutFailed => 'فشل تسجيل الخروج.';
+
+  @override
+  String get lastActive => 'آخر نشاط';
+
+  @override
+  String get ipAddress => 'عنوان IP';
+
+  @override
+  String get started => 'بدأت في';
+
+  @override
+  String get unknown => 'غير معروف';
+
+  @override
+  String get unknownPlatform => 'منصة غير معروفة';
+
+  @override
+  String get justNow => 'الآن';
+
+  @override
+  String minutesAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count دقيقة',
+      many: 'منذ $count دقيقة',
+      few: 'منذ $count دقائق',
+      two: 'منذ دقيقتين',
+      one: 'منذ دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count ساعة',
+      many: 'منذ $count ساعة',
+      few: 'منذ $count ساعات',
+      two: 'منذ ساعتين',
+      one: 'منذ ساعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count يوم',
+      many: 'منذ $count يومًا',
+      few: 'منذ $count أيام',
+      two: 'منذ يومين',
+      one: 'منذ يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get postmanDevice => 'Postman';
+
+  @override
+  String get androidDevice => 'جهاز أندرويد';
+
+  @override
+  String get iphoneDevice => 'آيفون';
+
+  @override
+  String get windowsDevice => 'جهاز ويندوز';
+
+  @override
+  String get macDevice => 'جهاز ماك';
+
+  @override
+  String get linuxDevice => 'جهاز لينكس';
+
+  @override
+  String get flutterDevice => 'تطبيق Flutter';
+
+  @override
+  String get unknownDevice => 'جهاز غير معروف';
+
+  @override
+  String get unfamiliarSessionWarning =>
+      'إذا لاحظت جلسة غير مألوفة، فسجّل الخروج منها فورًا وفكّر في تغيير كلمة المرور.';
+
+  @override
+  String get failedToLoadSessions => 'فشل تحميل الجلسات.';
+
+  @override
+  String get tryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get noActiveSessions => 'لا توجد جلسات نشطة';
+
+  @override
+  String get noActiveSessionsDescription =>
+      'لا توجد حاليًا أي جلسات نشطة مرتبطة بحسابك.';
+
+  @override
+  String get manageDevicesSubtitle => 'إدارة الأجهزة المسجل دخولها إلى حسابك';
+
+  @override
+  String get twoFactorTitle => 'المصادقة الثنائية';
+
+  @override
+  String get verificationMethod => 'طريقة التحقق';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get sms => 'رسالة نصية';
+
+  @override
+  String get enterVerificationCode => 'أدخل رمز التحقق';
+
+  @override
+  String get incompleteVerificationCode => 'يرجى إدخال رمز التحقق كاملًا.';
+
+  @override
+  String get verifyAndContinue => 'تحقق ومتابعة';
 }

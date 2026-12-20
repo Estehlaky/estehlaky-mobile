@@ -1,5 +1,5 @@
-import 'package:estehlaky/features/auth/domain/entities/login_entities/login_response_entity.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:estehlaky/features/auth/domain/entities/login_entities/login_response_entity.dart';
 
 import 'login_data_model.dart';
 

@@ -64,7 +64,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Something went wrong. Please try again.';
 
   @override
-  String get electricityUnderstood => 'Electricity, understood';
+  String get electricityUnderstood => 'Electricity, simply put';
 
   @override
   String get welcomeBack => 'Welcome back 👋';
@@ -191,4 +191,258 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goToLogin => 'Go to Login';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get insights => 'Insights';
+
+  @override
+  String get alerts => 'Alerts';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get manageHomesAndMeters => 'Manage Homes & Meters';
+
+  @override
+  String get notificationsAndAlerts => 'Notifications & Alerts';
+
+  @override
+  String get subscriptions => 'Subscriptions';
+
+  @override
+  String get securityAndPrivacy => 'Security & Privacy';
+
+  @override
+  String get helpAndSupport => 'Help & Support';
+
+  @override
+  String get aboutApp => 'About App';
+
+  @override
+  String get editProfile => 'Edit Profile';
+
+  @override
+  String get twoFactorAuthentication => 'Two-Factor Authentication';
+
+  @override
+  String get twoFactorDescription =>
+      'Add an extra layer of security to your Estehlaky account.\nEnter the verification code sent to you.';
+
+  @override
+  String get twoFactorInfo =>
+      'You\'ll receive a verification code via email when you log in from a new device.';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get choosePreferredTheme => 'Choose your preferred app theme';
+
+  @override
+  String get selectAppLanguage => 'Select your app language';
+
+  @override
+  String get privacyPriority => 'Your privacy is our priority';
+
+  @override
+  String get privacyDescription =>
+      'We use industry-standard security measures to protect your data.';
+
+  @override
+  String get confirmEmailTitle => 'Confirm Email';
+
+  @override
+  String get confirmEmailDescription =>
+      'Verify your email address to keep your account secure';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String get notVerified => 'Not Verified';
+
+  @override
+  String get failedToSendVerificationCode => 'Failed to send verification code';
+
+  @override
+  String get emailVerificationFailed => 'Email verification failed';
+
+  @override
+  String get verifyYourEmail => 'Verify Your Email';
+
+  @override
+  String get enterEmailVerificationCode =>
+      'Enter the 6-digit verification code sent to your email.';
+
+  @override
+  String get disableTwoFactorTitle => 'Disable Two-Factor Authentication';
+
+  @override
+  String get currentPassword => 'Current Password';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get devicesTitle => 'Devices & Active Sessions';
+
+  @override
+  String get manageDevices => 'Manage Your Devices';
+
+  @override
+  String get manageDevicesDescription =>
+      'Review devices signed in to your account and manage your active sessions.';
+
+  @override
+  String get activeSessions => 'Active Sessions';
+
+  @override
+  String sessionsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+      zero: 'No sessions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get signOutDeviceTitle => 'Sign out device?';
+
+  @override
+  String get signOutDeviceConfirmation =>
+      'Are you sure you want to sign out this session?';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutSuccess => 'Session signed out successfully.';
+
+  @override
+  String get signOutFailed => 'Failed to sign out.';
+
+  @override
+  String get lastActive => 'Last active';
+
+  @override
+  String get ipAddress => 'IP Address';
+
+  @override
+  String get started => 'Started';
+
+  @override
+  String get unknown => 'Unknown';
+
+  @override
+  String get unknownPlatform => 'Unknown platform';
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String minutesAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get postmanDevice => 'Postman';
+
+  @override
+  String get androidDevice => 'Android Device';
+
+  @override
+  String get iphoneDevice => 'iPhone';
+
+  @override
+  String get windowsDevice => 'Windows Device';
+
+  @override
+  String get macDevice => 'Mac Device';
+
+  @override
+  String get linuxDevice => 'Linux Device';
+
+  @override
+  String get flutterDevice => 'Flutter App';
+
+  @override
+  String get unknownDevice => 'Unknown Device';
+
+  @override
+  String get unfamiliarSessionWarning =>
+      'If you notice an unfamiliar session, sign it out immediately and consider changing your password.';
+
+  @override
+  String get failedToLoadSessions => 'Failed to load sessions.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get noActiveSessions => 'No Active Sessions';
+
+  @override
+  String get noActiveSessionsDescription =>
+      'There are currently no active sessions associated with your account.';
+
+  @override
+  String get manageDevicesSubtitle =>
+      'Manage devices signed in to your account';
+
+  @override
+  String get twoFactorTitle => 'Two-Factor Authentication';
+
+  @override
+  String get verificationMethod => 'Verification method';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get sms => 'SMS';
+
+  @override
+  String get enterVerificationCode => 'Enter verification code';
+
+  @override
+  String get incompleteVerificationCode =>
+      'Please enter the complete verification code.';
+
+  @override
+  String get verifyAndContinue => 'Verify & Continue';
 }

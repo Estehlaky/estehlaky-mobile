@@ -4,18 +4,25 @@ import 'package:estehlaky/features/auth/domain/entities/login_entities/login_res
 
 class LoginState extends Equatable {
   final BaseState<LoginResponseEntity> login;
+  final BaseState<LoginResponseEntity> verification;
+  const LoginState({required this.login, required this.verification});
 
-  const LoginState({required this.login});
-
-  LoginState.initial() : this(login: BaseState<LoginResponseEntity>.initial());
+  LoginState.initial()
+    : this(
+        login: BaseState<LoginResponseEntity>.initial(),
+        verification: BaseState<LoginResponseEntity>.initial(),
+      );
 
   LoginState copyWith({
     BaseState<LoginResponseEntity>? login,
-    bool? rememberMe,
+    BaseState<LoginResponseEntity>? verification,
   }) {
-    return LoginState(login: login ?? this.login);
+    return LoginState(
+      login: login ?? this.login,
+      verification: verification ?? this.verification,
+    );
   }
 
   @override
-  List<Object?> get props => [login];
+  List<Object?> get props => [login, verification];
 }

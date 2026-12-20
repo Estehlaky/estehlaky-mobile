@@ -4,8 +4,7 @@ abstract final class AppImages {
   static const String cairoSkyline = '$_imagesPath/Cairo_skyline.png';
   static const String cairoSkylineGold =
       '$_imagesPath/City_skyline_and_gold.png';
-  static const String cairoSkylineGoldNight =
-      '$_imagesPath/City_skyline_and_gold_night.png';
+
   static const String estehlakyLogo = '$_imagesPath/Estehlaky_logo.png';
   static const String googleSvg = '$_imagesPath/google.svg';
   static const String phoneVerification =
