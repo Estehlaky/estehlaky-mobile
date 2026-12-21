@@ -42,6 +42,22 @@ import '../../features/auth/presentation/login/cubit/two_factor_cubit.dart'
     as _i953;
 import '../../features/auth/presentation/sign_up/cubit/register_cubit.dart'
     as _i725;
+import '../../features/profile/data/client/profile_api_client.dart' as _i881;
+import '../../features/profile/data/data_sources/contract/remote/profile_remote_data_source.dart'
+    as _i28;
+import '../../features/profile/data/data_sources/impl/remote/profile_remote_data_source_impl.dart'
+    as _i23;
+import '../../features/profile/data/repositories/profile_repository_impl.dart'
+    as _i334;
+import '../../features/profile/domain/repositories/profile_repository.dart'
+    as _i894;
+import '../../features/profile/domain/use_cases/change_password_use_case.dart'
+    as _i266;
+import '../../features/profile/domain/use_cases/get_profile_use_case.dart'
+    as _i110;
+import '../../features/profile/domain/use_cases/update_profile_use_case.dart'
+    as _i186;
+import '../../features/profile/presentation/cubit/profile_cubit.dart' as _i36;
 import '../../features/settings/data/client/devices_api_service.dart' as _i187;
 import '../../features/settings/data/client/settings_api_client.dart' as _i840;
 import '../../features/settings/data/data_sources/contract/remote/devices_remote_data_source.dart'
@@ -69,7 +85,7 @@ import '../../features/settings/domain/use_cases/enable_two_factor_use_case.dart
 import '../../features/settings/domain/use_cases/get_sessions_use_case.dart'
     as _i202;
 import '../../features/settings/domain/use_cases/request_email_confirmation_use_case.dart'
-    as _i334;
+    as _i335;
 import '../../features/settings/domain/use_cases/verify_email_use_case.dart'
     as _i565;
 import '../../features/settings/presentation/cubit/devices_cubit.dart' as _i196;
@@ -161,14 +177,23 @@ extension GetItInjectableX on _i174.GetIt {
     gh.singleton<_i347.AuthApiClient>(
       () => _i347.AuthApiClient(gh<_i361.Dio>()),
     );
+    gh.singleton<_i881.ProfileApiClient>(
+      () => _i881.ProfileApiClient(gh<_i361.Dio>()),
+    );
     gh.singleton<_i187.DevicesApiService>(
       () => _i187.DevicesApiService(gh<_i361.Dio>()),
     );
     gh.singleton<_i840.SettingsApiClient>(
       () => _i840.SettingsApiClient(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i28.ProfileRemoteDataSource>(
+      () => _i23.ProfileRemoteDataSourceImpl(gh<_i881.ProfileApiClient>()),
+    );
     gh.factory<_i620.DevicesRemoteDataSource>(
       () => _i538.DevicesRemoteDataSourceImpl(gh<_i187.DevicesApiService>()),
+    );
+    gh.lazySingleton<_i894.ProfileRepository>(
+      () => _i334.ProfileRepositoryImpl(gh<_i28.ProfileRemoteDataSource>()),
     );
     gh.factory<_i358.SettingsRemoteDataSource>(
       () => _i1028.SettingsRemoteDataSourceImpl(gh<_i840.SettingsApiClient>()),
@@ -226,6 +251,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i202.GetSessionsUseCase>(
       () => _i202.GetSessionsUseCase(gh<_i841.DevicesRepository>()),
     );
+    gh.lazySingleton<_i266.ChangePasswordUseCase>(
+      () => _i266.ChangePasswordUseCase(gh<_i894.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i110.GetProfileUseCase>(
+      () => _i110.GetProfileUseCase(gh<_i894.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i186.UpdateProfileUseCase>(
+      () => _i186.UpdateProfileUseCase(gh<_i894.ProfileRepository>()),
+    );
     gh.factory<_i196.DevicesCubit>(
       () => _i196.DevicesCubit(
         gh<_i202.GetSessionsUseCase>(),
@@ -238,12 +272,19 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i10.EnableTwoFactorUseCase>(
       () => _i10.EnableTwoFactorUseCase(gh<_i635.SettingsRepository>()),
     );
-    gh.factory<_i334.RequestEmailConfirmationUseCase>(
+    gh.factory<_i335.RequestEmailConfirmationUseCase>(
       () =>
-          _i334.RequestEmailConfirmationUseCase(gh<_i635.SettingsRepository>()),
+          _i335.RequestEmailConfirmationUseCase(gh<_i635.SettingsRepository>()),
     );
     gh.factory<_i565.VerifyEmailUseCase>(
       () => _i565.VerifyEmailUseCase(gh<_i635.SettingsRepository>()),
+    );
+    gh.factory<_i36.ProfileCubit>(
+      () => _i36.ProfileCubit(
+        gh<_i110.GetProfileUseCase>(),
+        gh<_i186.UpdateProfileUseCase>(),
+        gh<_i266.ChangePasswordUseCase>(),
+      ),
     );
     gh.factory<_i535.ForgetPasswordViewModel>(
       () => _i535.ForgetPasswordViewModel(
@@ -253,7 +294,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i792.SettingsCubit>(
       () => _i792.SettingsCubit(
-        gh<_i334.RequestEmailConfirmationUseCase>(),
+        gh<_i335.RequestEmailConfirmationUseCase>(),
         gh<_i565.VerifyEmailUseCase>(),
         gh<_i10.EnableTwoFactorUseCase>(),
         gh<_i548.DisableTwoFactorUseCase>(),

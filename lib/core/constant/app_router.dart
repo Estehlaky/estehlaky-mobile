@@ -13,6 +13,9 @@ import 'package:estehlaky/features/auth/presentation/login/view/login_view.dart'
 import 'package:estehlaky/features/auth/presentation/login/view/two_factor_view.dart';
 import 'package:estehlaky/features/auth/presentation/sign_up/cubit/register_cubit.dart';
 import 'package:estehlaky/features/auth/presentation/sign_up/view/signup_view.dart';
+import 'package:estehlaky/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:estehlaky/features/profile/presentation/view/change_password_view.dart';
+import 'package:estehlaky/features/profile/presentation/view/profile_view.dart';
 import 'package:estehlaky/features/settings/presentation/cubit/devices_cubit.dart';
 import 'package:estehlaky/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:estehlaky/features/settings/presentation/view/devices_view.dart';
@@ -45,6 +48,8 @@ abstract final class AppRoutes {
   static const resetPassword = '/reset-password';
   static const newPassword = '/new-password';
   static const registrationSuccess = '/registrationSuccess';
+  static const profileView = '/profileView';
+  static const changePassword = '/changePasswordView';
 }
 
 abstract final class AppRouter {
@@ -216,6 +221,21 @@ abstract final class AppRouter {
       GoRoute(
         path: AppRoutes.registrationSuccess,
         builder: (context, state) => const RegistrationSuccessView(),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => BlocProvider(
+          create: (context) => getIt<ProfileCubit>(),
+          child: const ChangePasswordView(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.profileView,
+        builder: (context, state) => BlocProvider(
+          create: (context) => getIt<ProfileCubit>()..getProfile(),
+          child: const ProfileView(),
+        ),
       ),
     ],
   );

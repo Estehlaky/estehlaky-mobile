@@ -1,11 +1,57 @@
+import 'dart:io';
+
+import 'package:estehlaky/config/di/di.dart';
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/config/session/session_service.dart';
+import 'package:estehlaky/config/storage/secure_storage_service.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class SettingsView extends StatelessWidget {
+class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
+
+  @override
+  State<SettingsView> createState() => _SettingsViewState();
+}
+
+class _SettingsViewState extends State<SettingsView> {
+  String _name = '';
+  String _email = '';
+  File? _profileImage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    final userData = await getIt<SessionService>().getUserData();
+
+    final imagePath = await getIt<SecureStorageService>().get(
+      'profile_image_path',
+    );
+
+    File? image;
+
+    if (imagePath.isNotEmpty) {
+      final file = File(imagePath);
+
+      if (await file.exists()) {
+        image = file;
+      }
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _name = userData?.fullName ?? '';
+      _email = userData?.email ?? '';
+      _profileImage = image;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,17 +184,27 @@ class SettingsView extends StatelessWidget {
                 color: colors.primary.withValues(alpha: 0.85),
                 width: 2.5,
               ),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFB5CAF0), Color(0xFF7B9AD6)],
-              ),
+              gradient: _profileImage == null
+                  ? const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFB5CAF0), Color(0xFF7B9AD6)],
+                    )
+                  : null,
+              image: _profileImage != null
+                  ? DecorationImage(
+                      image: FileImage(_profileImage!),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
             ),
-            child: Icon(
-              Icons.person,
-              size: avatarSize * 0.6,
-              color: colors.onPrimaryContainer,
-            ),
+            child: _profileImage == null
+                ? Icon(
+                    Icons.person,
+                    size: avatarSize * 0.6,
+                    color: colors.onPrimaryContainer,
+                  )
+                : null,
           ),
           SizedBox(width: spacing),
           Expanded(
@@ -156,7 +212,7 @@ class SettingsView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'أحمد محمد',
+                  _name.isEmpty ? 'User' : _name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppStyles.style(
@@ -170,7 +226,7 @@ class SettingsView extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'ahmed@example.com',
+                  _email,
                   textDirection: TextDirection.ltr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -185,7 +241,13 @@ class SettingsView extends StatelessWidget {
                 SizedBox(
                   height: 34,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () async {
+                      await context.push(AppRoutes.profileView);
+
+                      if (!mounted) return;
+
+                      await _loadUserData();
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colors.outline.withValues(alpha: 0.4),
                       foregroundColor: colors.onSurface,

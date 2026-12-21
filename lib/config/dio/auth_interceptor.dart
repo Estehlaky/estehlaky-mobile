@@ -174,16 +174,18 @@ class AuthInterceptor extends QueuedInterceptor {
       );
 
       final cookies = await _cookieJar.loadForRequest(refreshUri);
-      final hasRefreshCookie = cookies.any(
-        (cookie) => cookie.name == '__Secure-rt',
-      );
+      final hasCookies = cookies.isNotEmpty;
 
       _logRefresh('Cookies available for refresh: ${cookies.isNotEmpty}');
       _logRefresh('Cookie count: ${cookies.length}');
-      _logRefresh('Refresh cookie __Secure-rt available: $hasRefreshCookie');
+      _logRefresh(
+        'Refresh cookie names: ${cookies.map((cookie) => cookie.name).join(', ')}',
+      );
 
-      if (!hasRefreshCookie) {
-        _logRefresh('No refresh cookie. Clearing session and requiring login.');
+      if (!hasCookies) {
+        _logRefresh(
+          'No cookies available. Clearing session and requiring login.',
+        );
         await _handleRefreshFailure();
 
         if (!completer.isCompleted) {
@@ -214,13 +216,9 @@ class AuthInterceptor extends QueuedInterceptor {
       _logRefresh('Refresh HTTP status: ${response.statusCode}');
       _logRefresh('Refresh response received: ${response.data != null}');
       _logRefresh(
-        'Refresh response Set-Cookie: '
+        'Refresh response Set-Cookie received: '
         '${response.headers.value('set-cookie') != null}',
       );
-
-      if (response.headers.value('set-cookie') == null) {
-        throw Exception('Refresh response did not rotate the refresh cookie.');
-      }
 
       // 5. Parse response.
       if (response.data is! Map) {
@@ -307,6 +305,7 @@ class AuthInterceptor extends QueuedInterceptor {
   Future<void> _handleRefreshFailure() async {
     _logRefresh('Clearing expired session.');
 
+    await _cookieJar.deleteAll();
     await _sessionService.clearSession();
     _invalidationNotifier.notifySessionExpired();
 

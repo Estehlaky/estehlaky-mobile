@@ -18,4 +18,6 @@ abstract final class Endpoints {
 
   static const getSessions = '/api/v1/me/sessions';
   static const deleteSession = '/api/v1/me/sessions/{id}';
+
+  static const String updateProfile = '/api/v1/me/profile';
 }
