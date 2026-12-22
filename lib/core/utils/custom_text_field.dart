@@ -1,3 +1,5 @@
+import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:flutter/material.dart';
 
 class CustomTextField extends StatefulWidget {
@@ -25,6 +27,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -50,10 +54,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
         ),
         decoration: InputDecoration(
           hintText: widget.hintText,
-          hintStyle: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
+          hintStyle: AppStyles.style(
+            fontSize: AppStyles.s15,
+            fontWeight: AppStyles.bold,
             color: colors.onSurfaceVariant,
+            locale: locale,
           ),
           prefixIcon: Padding(
             padding: const EdgeInsets.only(left: 16, right: 12),

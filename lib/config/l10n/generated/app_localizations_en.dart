@@ -91,7 +91,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccount => 'Create an account';
 
   @override
-  String get fullName => 'Full name';
+  String get fullName => 'Full Name';
 
   @override
   String get confirmPassword => 'Confirm Password';
@@ -445,4 +445,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verifyAndContinue => 'Verify & Continue';
+
+  @override
+  String get profileLoadError => 'Failed to load profile';
+
+  @override
+  String get profileImagePickError => 'Failed to select profile image';
+
+  @override
+  String get profileUpdateSuccess => 'Profile updated successfully';
+
+  @override
+  String get pleaseEnterPhone => 'Please enter your phone number';
+
+  @override
+  String get invalidEgyptianPhone =>
+      'Please enter a valid Egyptian mobile number';
+
+  @override
+  String get pleaseEnterName => 'Please enter your name';
+
+  @override
+  String get personalInformation => 'Personal Information';
+
+  @override
+  String get managePersonalDetails => 'Manage your personal details';
+
+  @override
+  String get enterFullName => 'Enter your full name';
+
+  @override
+  String get emailAddress => 'Email Address';
+
+  @override
+  String get yourEmailAddress => 'Your email address';
+
+  @override
+  String get enterPhoneNumber => 'Enter your phone number';
+
+  @override
+  String get accountSecurity => 'Account Security';
+
+  @override
+  String get manageAccountSecurity => 'Manage your account security';
+
+  @override
+  String get updatePersonalInformation => 'Update your personal information';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get changePasswordDescription =>
+      'Create a strong password to keep your account secure.';
+
+  @override
+  String get enterCurrentPassword => 'Enter your current password';
+
+  @override
+  String get pleaseEnterCurrentPassword => 'Please enter your current password';
+
+  @override
+  String get enterNewPassword => 'Enter your new password';
+
+  @override
+  String get pleaseEnterNewPassword => 'Please enter your new password';
+
+  @override
+  String get passwordMinimumLength => 'Password must be at least 8 characters';
+
+  @override
+  String get newPasswordMustBeDifferent =>
+      'New password must be different from current password';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get confirmYourNewPassword => 'Confirm your new password';
+
+  @override
+  String get pleaseConfirmPassword => 'Please confirm your password';
+
+  @override
+  String get passwordHint =>
+      'Use at least 8 characters for your new password. A combination of letters, numbers, and symbols is recommended.';
+
+  @override
+  String get changingPassword => 'Changing Password...';
+
+  @override
+  String get passwordChangedSuccessfully => 'Password changed successfully';
+
+  @override
+  String get logoutConfirmation => 'Are you sure you want to logout?';
+
+  @override
+  String get logout => 'Logout';
 }

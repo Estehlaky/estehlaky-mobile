@@ -1,3 +1,4 @@
+import 'package:estehlaky/core/constant/app_constants.dart';
 import 'package:estehlaky/features/settings/data/client/settings_api_client.dart';
 import 'package:estehlaky/features/settings/data/data_sources/contract/remote/settings_remote_data_source.dart';
 import 'package:estehlaky/features/settings/data/models/confirm_email_models/request_email_confirmation_response_model.dart';
@@ -35,5 +36,10 @@ class SettingsRemoteDataSourceImpl implements SettingsRemoteDataSource {
     TwoFactorDisableRequestModel request,
   ) async {
     return await _settingsApiClient.disableTwoFactor(request);
+  }
+
+  @override
+  Future<void> logout() async {
+    await _settingsApiClient.logout(AppConstants.httprequestxml);
   }
 }

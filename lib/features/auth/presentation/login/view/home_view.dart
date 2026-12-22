@@ -1,3 +1,4 @@
+import 'package:cookie_jar/cookie_jar.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +21,7 @@ class _HomeViewState extends State<HomeView> {
 
     try {
       // Delete saved session data and authentication tokens.
+      await getIt<CookieJar>().deleteAll();
       await getIt<SessionService>().clearSession();
 
       if (!mounted) return;

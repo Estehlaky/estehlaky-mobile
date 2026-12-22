@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:estehlaky/core/constant/app_constants.dart';
 import 'package:estehlaky/core/constant/endpoints.dart';
 import 'package:estehlaky/features/settings/data/models/confirm_email_models/request_email_confirmation_response_model.dart';
 import 'package:estehlaky/features/settings/data/models/confirm_email_models/verify_email_request_model.dart';
@@ -26,4 +27,6 @@ abstract class SettingsApiClient {
   Future<TwoFactorActionResponseModel> disableTwoFactor(
     @Body() TwoFactorDisableRequestModel request,
   );
+  @POST(Endpoints.logout)
+  Future<void> logout(@Header(AppConstants.requestWithX) String requestedWith);
 }

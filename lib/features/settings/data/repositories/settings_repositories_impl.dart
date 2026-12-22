@@ -15,15 +15,15 @@ import 'package:injectable/injectable.dart';
 
 @Injectable(as: SettingsRepository)
 class SettingsRepositoryImpl implements SettingsRepository {
-  final SettingsRemoteDataSource remoteDataSource;
+  final SettingsRemoteDataSource _remoteDataSource;
 
-  SettingsRepositoryImpl(this.remoteDataSource);
+  SettingsRepositoryImpl(this._remoteDataSource);
 
   @override
   Future<BaseResponse<RequestEmailConfirmationEntity>>
   requestEmailConfirmation() async {
     try {
-      final response = await remoteDataSource.requestEmailConfirmation();
+      final response = await _remoteDataSource.requestEmailConfirmation();
 
       return SuccessResponse<RequestEmailConfirmationEntity>(
         response.toEntity(),
@@ -38,7 +38,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
     VerifyEmailRequestEntity request,
   ) async {
     try {
-      final response = await remoteDataSource.verifyEmail(
+      final response = await _remoteDataSource.verifyEmail(
         VerifyEmailRequestModel(otp: request.otp),
       );
 
@@ -55,7 +55,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<BaseResponse<TwoFactorActionEntity>> enableTwoFactor() async {
     try {
-      final response = await remoteDataSource.enableTwoFactor();
+      final response = await _remoteDataSource.enableTwoFactor();
 
       if (!response.success) {
         return ErrorResponse<TwoFactorActionEntity>(response.message);
@@ -74,7 +74,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
     try {
       final requestModel = TwoFactorDisableRequestModel.fromEntity(request);
 
-      final response = await remoteDataSource.disableTwoFactor(requestModel);
+      final response = await _remoteDataSource.disableTwoFactor(requestModel);
 
       if (!response.success) {
         return ErrorResponse<TwoFactorActionEntity>(response.message);
@@ -84,5 +84,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
     } on Exception catch (e) {
       return ApiErrorHandler.handleException(e);
     }
+  }
+
+  @override
+  Future<void> logout() async {
+    await _remoteDataSource.logout();
   }
 }
