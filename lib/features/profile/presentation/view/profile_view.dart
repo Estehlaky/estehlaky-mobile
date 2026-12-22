@@ -1,13 +1,16 @@
 import 'dart:io';
 
 import 'package:estehlaky/config/di/di.dart';
+import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
 import 'package:estehlaky/config/storage/secure_storage_service.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
+import 'package:estehlaky/core/utils/app_snack_bar.dart';
 import 'package:estehlaky/features/profile/data/models/profile_models/update_profile_request_model.dart';
 import 'package:estehlaky/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:estehlaky/features/profile/presentation/cubit/profile_state.dart';
 import 'package:estehlaky/features/profile/presentation/view/widgets/profile_form_widgets.dart';
 import 'package:estehlaky/features/profile/presentation/view/widgets/profile_header.dart';
+import 'package:estehlaky/features/profile/presentation/view/widgets/shimmer/profile_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -40,11 +43,9 @@ class _ProfileViewState extends State<ProfileView> {
   void initState() {
     super.initState();
 
-    // Load profile data from API when screen opens.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<ProfileCubit>().getProfile();
-      }
+      if (!mounted) return;
+      context.read<ProfileCubit>().getProfile();
     });
 
     _loadProfileImage();
@@ -57,6 +58,8 @@ class _ProfileViewState extends State<ProfileView> {
     _phoneController.dispose();
     super.dispose();
   }
+
+  // ==================== LOAD PROFILE IMAGE ====================
 
   Future<void> _loadProfileImage() async {
     try {
@@ -80,6 +83,8 @@ class _ProfileViewState extends State<ProfileView> {
       debugPrint('Failed to load profile image: $e');
     }
   }
+
+  // ==================== PICK PROFILE IMAGE ====================
 
   Future<void> _pickProfileImage() async {
     try {
@@ -113,11 +118,14 @@ class _ProfileViewState extends State<ProfileView> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to select profile image')),
+      AppSnackBar.showError(
+        context,
+        message: AppLocalizations.of(context).profileImagePickError,
       );
     }
   }
+
+  // ==================== PHONE NUMBER ====================
 
   String _normalizeEgyptianPhoneNumber(String phone) {
     final value = phone.trim().replaceAll(RegExp(r'[\s()-]'), '');
@@ -139,47 +147,57 @@ class _ProfileViewState extends State<ProfileView> {
     return '+20$value';
   }
 
+  String _getLocalPhoneNumber(String? phone) {
+    if (phone == null || phone.trim().isEmpty) return '';
+
+    final value = phone.trim().replaceAll(RegExp(r'[\s()-]'), '');
+
+    if (value.startsWith('+20')) {
+      return '0${value.substring(3)}';
+    }
+
+    if (value.startsWith('0020')) {
+      return '0${value.substring(4)}';
+    }
+
+    if (value.startsWith('20')) {
+      return '0${value.substring(2)}';
+    }
+
+    return value;
+  }
+
   String? _validatePhoneNumber(String? value) {
+    final localization = AppLocalizations.of(context);
+
     if (value == null || value.trim().isEmpty) {
-      return 'Please enter your phone number';
+      return localization.pleaseEnterPhone;
     }
 
     final phone = _normalizeEgyptianPhoneNumber(value);
 
     if (!RegExp(r'^\+201[0125][0-9]{8}$').hasMatch(phone)) {
-      return 'Please enter a valid Egyptian mobile number';
+      return localization.invalidEgyptianPhone;
     }
 
     return null;
   }
 
-  // void _handleGetProfile(ProfileState state) {
-  //   final result = state.getProfile;
+  // ==================== POPULATE PROFILE FIELDS ====================
 
-  //   if (result.data != null) {
-  //     final profile = result.data!;
+  void _populateProfileFields(ProfileState state) {
+    final profile = state.getProfile.data;
 
-  //     setState(() {
-  //       _nameController.text = profile.fullName;
-  //       _emailController.text = profile.email;
-  //       _phoneController.text = profile.phone ?? '';
-  //     });
+    if (profile == null) return;
 
-  //     context.read<ProfileCubit>().resetGetProfileState();
-  //   } else if (result.errorMessage != null) {
-  //     ScaffoldMessenger.of(context)
-  //       ..hideCurrentSnackBar()
-  //       ..showSnackBar(
-  //         SnackBar(
-  //           content: Text(result.errorMessage!),
-  //           behavior: SnackBarBehavior.floating,
-  //           backgroundColor: Colors.red,
-  //         ),
-  //       );
+    _nameController.text = profile.fullName;
+    _emailController.text = profile.email;
+    _phoneController.text = _getLocalPhoneNumber(profile.phone);
 
-  //     context.read<ProfileCubit>().resetGetProfileState();
-  //   }
-  // }
+    context.read<ProfileCubit>().resetGetProfileState();
+  }
+
+  // ==================== HANDLE PROFILE UPDATE ====================
 
   void _handleProfileUpdate(ProfileState state) {
     final result = state.updateProfile;
@@ -187,37 +205,24 @@ class _ProfileViewState extends State<ProfileView> {
     if (result.data != null) {
       final profile = result.data!;
 
-      setState(() {
-        _nameController.text = profile.fullName;
-        _phoneController.text = profile.phone ?? '';
-        _emailController.text = profile.email;
-      });
+      _nameController.text = profile.fullName;
+      _phoneController.text = _getLocalPhoneNumber(profile.phone);
+      _emailController.text = profile.email;
 
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Profile updated successfully'),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: Colors.green,
-          ),
-        );
+      AppSnackBar.showSuccess(
+        context,
+        message: AppLocalizations.of(context).profileUpdateSuccess,
+      );
 
       context.read<ProfileCubit>().resetUpdateProfileState();
     } else if (result.errorMessage != null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(result.errorMessage!),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: Colors.red,
-          ),
-        );
+      AppSnackBar.showError(context, message: result.errorMessage!);
 
       context.read<ProfileCubit>().resetUpdateProfileState();
     }
   }
+
+  // ==================== UPDATE PROFILE ====================
 
   void _onUpdatePressed() {
     if (!_formKey.currentState!.validate()) return;
@@ -235,147 +240,164 @@ class _ProfileViewState extends State<ProfileView> {
     context.read<ProfileCubit>().updateProfile(request);
   }
 
+  // ==================== BUILD ====================
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ProfileCubit, ProfileState>(
       listenWhen: (previous, current) =>
           previous.getProfile != current.getProfile ||
           previous.updateProfile != current.updateProfile,
+
       listener: (context, state) {
-        // Handle GET response.
+        // GET PROFILE SUCCESS
         if (state.getProfile.data != null) {
-          final profile = state.getProfile.data!;
-
-          setState(() {
-            _nameController.text = profile.fullName;
-            _emailController.text = profile.email;
-            _phoneController.text = profile.phone ?? '';
-          });
-
-          context.read<ProfileCubit>().resetGetProfileState();
-        } else if (state.getProfile.errorMessage != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.getProfile.errorMessage!)),
+          _populateProfileFields(state);
+        }
+        // GET PROFILE ERROR
+        else if (state.getProfile.errorMessage != null) {
+          AppSnackBar.showError(
+            context,
+            message: state.getProfile.errorMessage!,
           );
 
           context.read<ProfileCubit>().resetGetProfileState();
         }
 
-        // Handle PUT response.
+        // UPDATE PROFILE
         if (state.updateProfile.data != null ||
             state.updateProfile.errorMessage != null) {
           _handleProfileUpdate(state);
         }
       },
+
       builder: (context, state) {
-        return Scaffold(
-          body: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ProfileHeader(
-                    name: _nameController.text,
-                    profileImage: _profileImage,
-                    onPickImage: _pickProfileImage,
-                  ),
+        final localization = AppLocalizations.of(context);
+        Theme.of(context).colorScheme;
+        if (state.getProfile.isLoading) {
+          return const ProfileShimmer();
+        }
 
-                  if (state.getProfile.isLoading)
-                    const LinearProgressIndicator(),
+        return Stack(
+          children: [
+            Scaffold(
+              body: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // PROFILE HEADER
+                      ProfileHeader(
+                        name: _nameController.text,
+                        profileImage: _profileImage,
+                        onPickImage: _pickProfileImage,
+                      ),
 
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ProfileFormWidgets.buildSectionTitle(
-                          context,
-                          'Personal Information',
-                          'Manage your personal details',
-                          Icons.person_outline_rounded,
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        ProfileFormWidgets.buildProfileCard(
-                          context,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            ProfileFormWidgets.buildTextField(
+                            // PERSONAL INFORMATION
+                            ProfileFormWidgets.buildSectionTitle(
                               context,
-                              label: 'Full Name',
-                              hint: 'Enter your full name',
-                              controller: _nameController,
-                              icon: Icons.person_outline_rounded,
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'Please enter your name';
-                                }
-                                return null;
+                              localization.personalInformation,
+                              localization.managePersonalDetails,
+                              Icons.person_outline_rounded,
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            ProfileFormWidgets.buildProfileCard(
+                              context,
+                              children: [
+                                // FULL NAME
+                                ProfileFormWidgets.buildTextField(
+                                  context,
+                                  label: localization.fullName,
+                                  hint: localization.enterFullName,
+                                  controller: _nameController,
+                                  icon: Icons.person_outline_rounded,
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return localization.pleaseEnterName;
+                                    }
+
+                                    return null;
+                                  },
+                                ),
+
+                                ProfileFormWidgets.buildDivider(),
+
+                                // EMAIL
+                                ProfileFormWidgets.buildTextField(
+                                  context,
+                                  label: localization.emailAddress,
+                                  hint: localization.yourEmailAddress,
+                                  controller: _emailController,
+                                  icon: Icons.email_outlined,
+                                  readOnly: true,
+                                ),
+
+                                ProfileFormWidgets.buildDivider(),
+
+                                // PHONE NUMBER
+                                ProfileFormWidgets.buildTextField(
+                                  context,
+                                  label: localization.phoneNumber,
+                                  hint: localization.enterPhoneNumber,
+                                  controller: _phoneController,
+                                  icon: Icons.phone_outlined,
+                                  keyboardType: TextInputType.phone,
+                                  validator: _validatePhoneNumber,
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // ACCOUNT SECURITY
+                            ProfileFormWidgets.buildSectionTitle(
+                              context,
+                              localization.accountSecurity,
+                              localization.manageAccountSecurity,
+                              Icons.security_rounded,
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            ProfileFormWidgets.buildChangePasswordCard(
+                              context,
+                              onTap: () {
+                                context.push(AppRoutes.changePassword);
                               },
                             ),
 
-                            ProfileFormWidgets.buildDivider(),
+                            const SizedBox(height: 20),
 
-                            ProfileFormWidgets.buildTextField(
-                              context,
-                              label: 'Email Address',
-                              hint: 'Your email address',
-                              controller: _emailController,
-                              icon: Icons.email_outlined,
-                              readOnly: true,
-                            ),
-
-                            ProfileFormWidgets.buildDivider(),
-
-                            ProfileFormWidgets.buildTextField(
-                              context,
-                              label: 'Phone Number',
-                              hint: 'Enter your phone number',
-                              controller: _phoneController,
-                              icon: Icons.phone_outlined,
-                              keyboardType: TextInputType.phone,
-                              validator: _validatePhoneNumber,
-                            ),
+                            ProfileFormWidgets.buildSecurityHint(context),
                           ],
                         ),
+                      ),
 
-                        const SizedBox(height: 24),
+                      // UPDATE BUTTON
+                      ProfileFormWidgets.buildBottomButton(
+                        isLoading: state.updateProfile.isLoading,
+                        onPressed: _onUpdatePressed,
+                      ),
 
-                        ProfileFormWidgets.buildSectionTitle(
-                          context,
-                          'Account Security',
-                          'Manage your account security',
-                          Icons.security_rounded,
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        ProfileFormWidgets.buildChangePasswordCard(
-                          context,
-                          onTap: () {
-                            context.push(AppRoutes.changePassword);
-                          },
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        ProfileFormWidgets.buildSecurityHint(context),
-                      ],
-                    ),
+                      const SizedBox(height: 20),
+                    ],
                   ),
-
-                  ProfileFormWidgets.buildBottomButton(
-                    isLoading: state.updateProfile.isLoading,
-                    onPressed: _onUpdatePressed,
-                  ),
-
-                  const SizedBox(height: 20),
-                ],
+                ),
               ),
             ),
-          ),
+
+            // FULL SCREEN GET PROFILE LOADING OVERLAY
+          ],
         );
       },
     );

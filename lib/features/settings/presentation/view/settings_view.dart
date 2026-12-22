@@ -2,11 +2,15 @@ import 'dart:io';
 
 import 'package:estehlaky/config/di/di.dart';
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
-import 'package:estehlaky/config/session/session_service.dart';
 import 'package:estehlaky/config/storage/secure_storage_service.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
+import 'package:estehlaky/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:estehlaky/features/profile/presentation/cubit/profile_state.dart';
+import 'package:estehlaky/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:estehlaky/features/settings/presentation/view/widgets/shimmer/settings_shimmer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class SettingsView extends StatefulWidget {
@@ -17,41 +21,43 @@ class SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<SettingsView> {
-  String _name = '';
-  String _email = '';
   File? _profileImage;
 
   @override
   void initState() {
     super.initState();
-    _loadUserData();
+    _loadProfileImage();
   }
 
-  Future<void> _loadUserData() async {
-    final userData = await getIt<SessionService>().getUserData();
+  // ==================== LOAD PROFILE IMAGE ====================
 
-    final imagePath = await getIt<SecureStorageService>().get(
-      'profile_image_path',
-    );
+  Future<void> _loadProfileImage() async {
+    try {
+      final imagePath = await getIt<SecureStorageService>().get(
+        'profile_image_path',
+      );
 
-    File? image;
+      File? image;
 
-    if (imagePath.isNotEmpty) {
-      final file = File(imagePath);
+      if (imagePath.isNotEmpty) {
+        final file = File(imagePath);
 
-      if (await file.exists()) {
-        image = file;
+        if (await file.exists()) {
+          image = file;
+        }
       }
+
+      if (!mounted) return;
+
+      setState(() {
+        _profileImage = image;
+      });
+    } catch (e) {
+      debugPrint('Failed to load profile image: $e');
     }
-
-    if (!mounted) return;
-
-    setState(() {
-      _name = userData?.fullName ?? '';
-      _email = userData?.email ?? '';
-      _profileImage = image;
-    });
   }
+
+  // ==================== BUILD ====================
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +98,11 @@ class _SettingsViewState extends State<SettingsView> {
         icon: Icons.info_outline,
         onTap: () {},
       ),
+      _SettingItemData(
+        title: localization.logout,
+        icon: Icons.logout,
+        onTap: () => _showLogoutConfirmation(context),
+      ),
     ];
 
     return Scaffold(
@@ -108,55 +119,78 @@ class _SettingsViewState extends State<SettingsView> {
           ),
         ),
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final screenWidth = constraints.maxWidth;
+      body: BlocBuilder<ProfileCubit, ProfileState>(
+        builder: (context, profileState) {
+          final profile = profileState.getProfile.data;
+          final isLoading = profileState.getProfile.isLoading;
 
-          final horizontalPadding = screenWidth < 360
-              ? 16.0
-              : screenWidth < 600
-              ? 20.0
-              : 32.0;
+          if (isLoading && profile == null) {
+            return const SettingsShimmer();
+          }
 
-          return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: horizontalPadding,
-              vertical: 24,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 650),
-                child: Column(
-                  children: [
-                    _buildProfileCard(context, screenWidth),
-                    const SizedBox(height: 28),
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: items.length,
-                      separatorBuilder: (_, _) => Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: colors.outline,
-                      ),
-                      itemBuilder: (context, index) {
-                        return _SettingTile(
-                          item: items[index],
-                          screenWidth: screenWidth,
-                        );
-                      },
-                    ),
-                  ],
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final screenWidth = constraints.maxWidth;
+
+              final horizontalPadding = screenWidth < 360
+                  ? 16.0
+                  : screenWidth < 600
+                  ? 20.0
+                  : 32.0;
+
+              return SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: 24,
                 ),
-              ),
-            ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 650),
+                    child: Column(
+                      children: [
+                        _buildProfileCard(
+                          context,
+                          screenWidth,
+                          name: profile?.fullName ?? '',
+                          email: profile?.email ?? '',
+                        ),
+                        const SizedBox(height: 28),
+                        ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) => Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: colors.outline,
+                          ),
+                          itemBuilder: (context, index) {
+                            return _SettingTile(
+                              item: items[index],
+                              screenWidth: screenWidth,
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           );
         },
       ),
     );
   }
 
-  Widget _buildProfileCard(BuildContext context, double screenWidth) {
+  // ==================== PROFILE CARD ====================
+
+  Widget _buildProfileCard(
+    BuildContext context,
+    double screenWidth, {
+    required String name,
+    required String email,
+  }) {
     final localization = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     final colors = Theme.of(context).colorScheme;
@@ -212,7 +246,7 @@ class _SettingsViewState extends State<SettingsView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _name.isEmpty ? 'User' : _name,
+                  name.isEmpty ? 'User' : name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppStyles.style(
@@ -226,7 +260,7 @@ class _SettingsViewState extends State<SettingsView> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _email,
+                  email,
                   textDirection: TextDirection.ltr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -242,11 +276,14 @@ class _SettingsViewState extends State<SettingsView> {
                   height: 34,
                   child: ElevatedButton(
                     onPressed: () async {
+                      final profileCubit = context.read<ProfileCubit>();
+
                       await context.push(AppRoutes.profileView);
 
                       if (!mounted) return;
 
-                      await _loadUserData();
+                      profileCubit.getProfile();
+                      await _loadProfileImage();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colors.outline.withValues(alpha: 0.4),
@@ -278,7 +315,91 @@ class _SettingsViewState extends State<SettingsView> {
       ),
     );
   }
+
+  // ==================== LOGOUT CONFIRMATION ====================
+
+  Future<void> _showLogoutConfirmation(BuildContext context) async {
+    final colors = Theme.of(context).colorScheme;
+    final locale = Localizations.localeOf(context);
+    final l10n = AppLocalizations.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: colors.onPrimary,
+          icon: Icon(Icons.logout_rounded, color: colors.error, size: 32),
+          title: Text(
+            l10n.logout,
+            style: AppStyles.style(
+              locale: locale,
+              fontSize: AppStyles.s20,
+              fontWeight: AppStyles.bold,
+              color: colors.onSurface,
+            ),
+          ),
+          content: Text(
+            l10n.logoutConfirmation,
+            style: AppStyles.style(
+              locale: locale,
+              fontSize: AppStyles.s16_4789,
+              fontWeight: AppStyles.medium,
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.error,
+                foregroundColor: colors.onError,
+              ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.logout),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || confirmed != true) return;
+
+    await _performLogout();
+  }
+
+  // ==================== PERFORM LOGOUT ====================
+  Future<void> _performLogout() async {
+    final settingsCubit = context.read<SettingsCubit>();
+
+    await settingsCubit.logout();
+
+    if (!mounted) return;
+
+    final logoutState = settingsCubit.state.logout;
+
+    if (logoutState.errorMessage == null) {
+      context.go(AppRoutes.login);
+    } else {
+      final colors = Theme.of(context).colorScheme;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            logoutState.errorMessage ?? 'Logout failed. Please try again.',
+          ),
+          backgroundColor: colors.error,
+        ),
+      );
+
+      settingsCubit.resetLogoutState();
+    }
+  }
 }
+
+// ==================== SETTING ITEM DATA ====================
 
 class _SettingItemData {
   final String title;
@@ -291,6 +412,8 @@ class _SettingItemData {
     required this.onTap,
   });
 }
+
+// ==================== SETTING TILE ====================
 
 class _SettingTile extends StatelessWidget {
   final _SettingItemData item;

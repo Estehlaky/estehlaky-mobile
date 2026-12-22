@@ -1,7 +1,7 @@
 import 'dart:io';
-
 import 'dart:ui';
 
+import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:estehlaky/core/ui/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +21,7 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context);
+    final localization = AppLocalizations.of(context);
 
     return Container(
       width: double.infinity,
@@ -43,6 +44,7 @@ class ProfileHeader extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(60)),
         child: Stack(
           children: [
+            // BACKGROUND DECORATIONS
             Positioned(
               top: -80,
               right: -50,
@@ -90,6 +92,7 @@ class ProfileHeader extends StatelessWidget {
               ),
             ),
 
+            // HEADER CONTENT
             SafeArea(
               bottom: false,
               child: Padding(
@@ -97,6 +100,7 @@ class ProfileHeader extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // TOP BAR
                     Row(
                       children: [
                         ClipOval(
@@ -131,7 +135,7 @@ class ProfileHeader extends StatelessWidget {
 
                         Expanded(
                           child: Text(
-                            'Edit Profile',
+                            localization.editProfile,
                             textAlign: TextAlign.center,
                             style: AppStyles.style(
                               locale: locale,
@@ -148,6 +152,7 @@ class ProfileHeader extends StatelessWidget {
 
                     const SizedBox(height: 26),
 
+                    // PROFILE IMAGE
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
@@ -226,8 +231,10 @@ class ProfileHeader extends StatelessWidget {
 
                     const SizedBox(height: 16),
 
+                    // USER NAME
                     Text(
                       name,
+                      textAlign: TextAlign.center,
                       style: AppStyles.style(
                         locale: locale,
                         fontSize: AppStyles.s22,
@@ -238,6 +245,7 @@ class ProfileHeader extends StatelessWidget {
 
                     const SizedBox(height: 6),
 
+                    // SUBTITLE
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -248,7 +256,8 @@ class ProfileHeader extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        'Update your personal information',
+                        localization.updatePersonalInformation,
+                        textAlign: TextAlign.center,
                         style: AppStyles.style(
                           locale: locale,
                           fontSize: AppStyles.s16,

@@ -120,7 +120,15 @@ abstract final class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.settings,
-                builder: (context, state) => const SettingsView(),
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(
+                      create: (_) => getIt<ProfileCubit>()..getProfile(),
+                    ),
+                    BlocProvider(create: (_) => getIt<SettingsCubit>()),
+                  ],
+                  child: const SettingsView(),
+                ),
               ),
             ],
           ),

@@ -13,20 +13,51 @@ class SessionService {
 
   static const String _userDataKey = 'user_data';
   static const String _twoFactorEnabledKey = 'two_factor_enabled';
+  static const String _accessTokenExpiresAtKey = 'access_token_expires_at';
+  static const String _refreshTokenExpiresAtKey = 'refresh_token_expires_at';
 
   SessionService(this._secureStorage);
 
-  Future<void> saveAccessToken({required String token}) async {
+  // ==================== ACCESS TOKEN ====================
+
+  Future<void> saveAccessToken({
+    required String token,
+    DateTime? accessTokenExpiresAt,
+    DateTime? refreshTokenExpiresAt,
+  }) async {
     if (token.trim().isEmpty) {
       throw ArgumentError('Access token cannot be empty');
     }
 
     await _secureStorage.save(AppConstants.storageTokenKey, token);
+
     _inMemoryToken = token;
+
+    if (accessTokenExpiresAt != null) {
+      await _secureStorage.save(
+        _accessTokenExpiresAtKey,
+        accessTokenExpiresAt.toIso8601String(),
+      );
+    }
+
+    if (refreshTokenExpiresAt != null) {
+      await _secureStorage.save(
+        _refreshTokenExpiresAtKey,
+        refreshTokenExpiresAt.toIso8601String(),
+      );
+    }
   }
 
-  Future<void> updateAccessToken({required String token}) async {
-    await saveAccessToken(token: token);
+  Future<void> updateAccessToken({
+    required String token,
+    DateTime? accessTokenExpiresAt,
+    DateTime? refreshTokenExpiresAt,
+  }) async {
+    await saveAccessToken(
+      token: token,
+      accessTokenExpiresAt: accessTokenExpiresAt,
+      refreshTokenExpiresAt: refreshTokenExpiresAt,
+    );
   }
 
   Future<String> getToken() async {
@@ -37,8 +68,29 @@ class SessionService {
     final token = await _secureStorage.get(AppConstants.storageTokenKey);
 
     _inMemoryToken = token.isEmpty ? null : token;
+
     return token;
   }
+
+  // ==================== TOKEN EXPIRATION ====================
+
+  Future<DateTime?> getAccessTokenExpiresAt() async {
+    final value = await _secureStorage.get(_accessTokenExpiresAtKey);
+
+    if (value.isEmpty) return null;
+
+    return DateTime.tryParse(value);
+  }
+
+  Future<DateTime?> getRefreshTokenExpiresAt() async {
+    final value = await _secureStorage.get(_refreshTokenExpiresAtKey);
+
+    if (value.isEmpty) return null;
+
+    return DateTime.tryParse(value);
+  }
+
+  // ==================== USER DATA ====================
 
   Future<void> saveUserData({
     required String id,
@@ -89,6 +141,8 @@ class SessionService {
 
     await _secureStorage.delete(AppConstants.storageTokenKey);
     await _secureStorage.delete(AppConstants.storageRefreshTokenKey);
+    await _secureStorage.delete(_accessTokenExpiresAtKey);
+    await _secureStorage.delete(_refreshTokenExpiresAtKey);
     await _secureStorage.delete(_userDataKey);
     await _secureStorage.delete(_twoFactorEnabledKey);
   }

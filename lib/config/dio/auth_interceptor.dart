@@ -45,6 +45,8 @@ class AuthInterceptor extends QueuedInterceptor {
         path.contains(Endpoints.refreshToken);
   }
 
+  // ==================== REQUEST ====================
+
   @override
   Future<void> onRequest(
     RequestOptions options,
@@ -73,6 +75,8 @@ class AuthInterceptor extends QueuedInterceptor {
     }
   }
 
+  // ==================== ERROR ====================
+
   @override
   Future<void> onError(
     DioException err,
@@ -83,15 +87,18 @@ class AuthInterceptor extends QueuedInterceptor {
     final isUnauthorized = err.response?.statusCode == 401;
     final isAuthEndpoint = _isAuthEndpoint(requestOptions.path);
     final alreadyRetried = requestOptions.extra['retry'] == true;
+
     final hasToken = requestOptions.headers.containsKey(
       AppConstants.authorizationHeaderKey,
     );
+
     debugPrint('========== API ERROR ==========');
-    debugPrint('URL: ${err.requestOptions.uri}');
+    debugPrint('URL: ${requestOptions.uri}');
     debugPrint('STATUS: ${err.response?.statusCode}');
-    debugPrint('REQUEST BODY: ${err.requestOptions.data}');
+    debugPrint('REQUEST BODY: ${requestOptions.data}');
     debugPrint('RESPONSE BODY: ${err.response?.data}');
     debugPrint('================================');
+
     _logRefresh('Request failed: ${requestOptions.path}');
     _logRefresh('HTTP status: ${err.response?.statusCode}');
 
@@ -138,12 +145,15 @@ class AuthInterceptor extends QueuedInterceptor {
       _logRefresh(
         'Retry failed with status: ${retryError.response?.statusCode}',
       );
+
       return handler.next(retryError);
     } catch (e) {
       _logRefresh('Unexpected retry error: $e');
       return handler.next(err);
     }
   }
+
+  // ==================== REFRESH TOKEN ====================
 
   Future<bool> _refreshToken() async {
     final existingCompleter = _refreshCompleter;
@@ -159,7 +169,7 @@ class AuthInterceptor extends QueuedInterceptor {
     try {
       _logRefresh('========== REFRESH STARTED ==========');
 
-      // 1. Get Device ID.
+      // 1. Get device ID.
       final deviceId = await _deviceIdService.getDeviceId();
 
       _logRefresh('Device ID exists: ${deviceId.isNotEmpty}');
@@ -168,40 +178,35 @@ class AuthInterceptor extends QueuedInterceptor {
         throw Exception('Device ID is empty.');
       }
 
-      // 2. Check cookies available for refresh URL.
+      // 2. Check refresh cookies.
       final refreshUri = Uri.parse(
         '${Endpoints.baseUrl}${Endpoints.refreshToken}',
       );
 
       final cookies = await _cookieJar.loadForRequest(refreshUri);
-      final hasCookies = cookies.isNotEmpty;
 
-      _logRefresh('Cookies available for refresh: ${cookies.isNotEmpty}');
+      _logRefresh('Cookies available: ${cookies.isNotEmpty}');
       _logRefresh('Cookie count: ${cookies.length}');
       _logRefresh(
         'Refresh cookie names: ${cookies.map((cookie) => cookie.name).join(', ')}',
       );
 
-      if (!hasCookies) {
-        _logRefresh(
-          'No cookies available. Clearing session and requiring login.',
-        );
+      if (cookies.isEmpty) {
+        _logRefresh('No refresh cookies available.');
+
         await _handleRefreshFailure();
 
         if (!completer.isCompleted) {
           completer.complete(false);
         }
+
         return false;
       }
 
       // 3. Prepare request.
       final request = RefreshRequestModel(deviceId: deviceId);
 
-      _logRefresh('Refresh endpoint: ${Endpoints.refreshToken}');
-      _logRefresh('Refresh method: POST');
-      _logRefresh('Refresh header: X-Requested-With');
-
-      // 4. Call Refresh API.
+      // 4. Call refresh API.
       final response = await _refreshDio.post<dynamic>(
         Endpoints.refreshToken,
         data: request.toJson(),
@@ -216,8 +221,7 @@ class AuthInterceptor extends QueuedInterceptor {
       _logRefresh('Refresh HTTP status: ${response.statusCode}');
       _logRefresh('Refresh response received: ${response.data != null}');
       _logRefresh(
-        'Refresh response Set-Cookie received: '
-        '${response.headers.value('set-cookie') != null}',
+        'Set-Cookie received: ${response.headers.value('set-cookie') != null}',
       );
 
       // 5. Parse response.
@@ -231,24 +235,29 @@ class AuthInterceptor extends QueuedInterceptor {
 
       _logRefresh('API success: ${refreshResponse.success}');
       _logRefresh('API message: ${refreshResponse.message}');
-      _logRefresh('Has response data: ${refreshResponse.data != null}');
 
       if (!refreshResponse.success || refreshResponse.data == null) {
         throw Exception('Refresh API unsuccessful: ${refreshResponse.message}');
       }
 
-      // 6. Get new access token.
-      final newToken = refreshResponse.data!.accessToken;
+      // 6. Validate new access token.
+      final refreshData = refreshResponse.data!;
+      final newToken = refreshData.accessToken;
 
-      if (newToken.trim().isEmpty) {
+      if (newToken == null || newToken.trim().isEmpty) {
         throw Exception('New access token is empty.');
       }
 
       _logRefresh('New access token received: true');
 
-      // 7. Save new token.
-      await _sessionService.updateAccessToken(token: newToken);
+      // 7. Save access token and expiration dates.
+      await _sessionService.updateAccessToken(
+        token: newToken,
+        accessTokenExpiresAt: refreshData.accessTokenExpiresAt,
+        refreshTokenExpiresAt: refreshData.refreshTokenExpiresAt,
+      );
 
+      // 8. Verify saved token.
       final savedToken = await _sessionService.getToken();
 
       if (savedToken != newToken) {
@@ -256,9 +265,19 @@ class AuthInterceptor extends QueuedInterceptor {
       }
 
       _logRefresh('New access token saved and verified.');
+      _logRefresh(
+        'Access token expiration: ${refreshData.accessTokenExpiresAt}',
+      );
+      _logRefresh(
+        'Refresh token expiration: ${refreshData.refreshTokenExpiresAt}',
+      );
+
       _logRefresh('========== REFRESH COMPLETED ==========');
 
-      completer.complete(true);
+      if (!completer.isCompleted) {
+        completer.complete(true);
+      }
+
       return true;
     } catch (error, stackTrace) {
       _logRefresh('========== REFRESH FAILED ==========');
@@ -302,11 +321,14 @@ class AuthInterceptor extends QueuedInterceptor {
     }
   }
 
+  // ==================== HANDLE REFRESH FAILURE ====================
+
   Future<void> _handleRefreshFailure() async {
     _logRefresh('Clearing expired session.');
 
     await _cookieJar.deleteAll();
     await _sessionService.clearSession();
+
     _invalidationNotifier.notifySessionExpired();
 
     _logRefresh('Session invalidation notification sent.');

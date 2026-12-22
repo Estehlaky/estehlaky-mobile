@@ -5,6 +5,7 @@ import 'package:estehlaky/features/settings/domain/entities/confirm_emails_entit
 import 'package:estehlaky/features/settings/domain/entities/confirm_emails_entities/verify_email_request_entity.dart';
 import 'package:estehlaky/features/settings/domain/entities/two_factor_enable_disable_entities/two_factor_action_entity.dart';
 import 'package:estehlaky/features/settings/domain/entities/two_factor_enable_disable_entities/two_factor_disable_request_entity.dart';
+import 'package:estehlaky/features/settings/domain/use_cases/logout_use_case.dart';
 
 import 'package:estehlaky/features/settings/domain/use_cases/request_email_confirmation_use_case.dart';
 import 'package:estehlaky/features/settings/domain/use_cases/verify_email_use_case.dart';
@@ -25,6 +26,7 @@ import 'settings_cubit_test.mocks.dart';
   EnableTwoFactorUseCase,
   DisableTwoFactorUseCase,
   SessionService,
+  LogoutUseCase,
 ])
 class FakeRequestEmailConfirmation extends Fake
     implements RequestEmailConfirmationEntity {
@@ -75,6 +77,7 @@ void main() {
   late MockEnableTwoFactorUseCase mockEnableTwoFactor;
   late MockDisableTwoFactorUseCase mockDisableTwoFactor;
   late MockSessionService mockSessionService;
+  late MockLogoutUseCase mockLogoutUseCase;
 
   late SettingsCubit cubit;
 
@@ -84,6 +87,7 @@ void main() {
     mockEnableTwoFactor = MockEnableTwoFactorUseCase();
     mockDisableTwoFactor = MockDisableTwoFactorUseCase();
     mockSessionService = MockSessionService();
+    mockLogoutUseCase = MockLogoutUseCase();
 
     cubit = SettingsCubit(
       mockRequestEmailConfirmation,
@@ -91,6 +95,7 @@ void main() {
       mockEnableTwoFactor,
       mockDisableTwoFactor,
       mockSessionService,
+      mockLogoutUseCase,
     );
   });
 

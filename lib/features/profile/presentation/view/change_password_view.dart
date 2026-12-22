@@ -1,5 +1,7 @@
+import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:estehlaky/core/utils/app_gradient_button.dart';
+import 'package:estehlaky/core/utils/app_snack_bar.dart';
 import 'package:estehlaky/features/profile/data/models/profile_models/change_password_request_model.dart';
 import 'package:estehlaky/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:estehlaky/features/profile/presentation/cubit/profile_state.dart';
@@ -33,6 +35,8 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     super.dispose();
   }
 
+  // ==================== CHANGE PASSWORD ====================
+
   void _onChangePassword() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -46,13 +50,15 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     context.read<ProfileCubit>().changePassword(request);
   }
 
+  // ==================== HANDLE RESPONSE ====================
+
   void _handleChangePassword(ProfileState state) {
-    if (state.changePassword.data != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password changed successfully'),
-          backgroundColor: Colors.green,
-        ),
+    final result = state.changePassword;
+
+    if (result.data != null) {
+      AppSnackBar.showSuccess(
+        context,
+        message: AppLocalizations.of(context).passwordChangedSuccessfully,
       );
 
       _currentPasswordController.clear();
@@ -60,22 +66,20 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       _confirmPasswordController.clear();
 
       context.read<ProfileCubit>().resetChangePasswordState();
-    } else if (state.changePassword.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(state.changePassword.errorMessage!),
-          backgroundColor: Colors.red,
-        ),
-      );
+    } else if (result.errorMessage != null) {
+      AppSnackBar.showError(context, message: result.errorMessage!);
 
       context.read<ProfileCubit>().resetChangePasswordState();
     }
   }
 
+  // ==================== BUILD ====================
+
   @override
   Widget build(BuildContext context) {
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
+    final localization = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     final colors = Theme.of(context).colorScheme;
 
@@ -87,10 +91,9 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       },
       child: Scaffold(
         appBar: AppBar(
-          foregroundColor: colors.onPrimary,
           iconTheme: IconThemeData(color: colors.primary),
           title: Text(
-            'Change Password',
+            localization.changePassword,
             style: AppStyles.style(
               locale: locale,
               fontSize: AppStyles.s18,
@@ -124,150 +127,178 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                     constraints: BoxConstraints(maxWidth: contentWidth),
                     child: Form(
                       key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const SizedBox(height: 12),
+                      child: BlocBuilder<ProfileCubit, ProfileState>(
+                        buildWhen: (previous, current) =>
+                            previous.changePassword.isLoading !=
+                            current.changePassword.isLoading,
+                        builder: (context, state) {
+                          final isLoading = state.changePassword.isLoading;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              const SizedBox(height: 12),
 
-                          Container(
-                            width: 100,
-                            height: 100,
-                            decoration: BoxDecoration(
-                              color: colors.primary.withValues(alpha: 0.08),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.lock_reset_rounded,
-                              size: 55,
-                              color: colors.primary,
-                            ),
-                          ),
+                              // PASSWORD ICON
+                              Container(
+                                width: 100,
+                                height: 100,
+                                decoration: BoxDecoration(
+                                  color: colors.primary.withValues(alpha: 0.08),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.lock_reset_rounded,
+                                  size: 55,
+                                  color: colors.primary,
+                                ),
+                              ),
 
-                          const SizedBox(height: 28),
+                              const SizedBox(height: 28),
 
-                          Text(
-                            'Change Password',
-                            textAlign: TextAlign.center,
-                            style: AppStyles.style(
-                              locale: locale,
-                              fontSize: screenWidth < 360
-                                  ? AppStyles.s24
-                                  : AppStyles.s28,
-                              fontWeight: AppStyles.extraBold,
-                              color: colors.onSurface,
-                            ),
-                          ),
+                              // TITLE
+                              Text(
+                                localization.changePassword,
+                                textAlign: TextAlign.center,
+                                style: AppStyles.style(
+                                  locale: locale,
+                                  fontSize: screenWidth < 360
+                                      ? AppStyles.s24
+                                      : AppStyles.s28,
+                                  fontWeight: AppStyles.extraBold,
+                                  color: colors.onSurface,
+                                ),
+                              ),
 
-                          const SizedBox(height: 8),
+                              const SizedBox(height: 8),
 
-                          Text(
-                            'Create a strong password to keep your account secure.',
-                            textAlign: TextAlign.center,
-                            style: AppStyles.style(
-                              locale: locale,
-                              fontSize: AppStyles.s14,
-                              fontWeight: AppStyles.bold,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
+                              // DESCRIPTION
+                              Text(
+                                localization.changePasswordDescription,
+                                textAlign: TextAlign.center,
+                                style: AppStyles.style(
+                                  locale: locale,
+                                  fontSize: AppStyles.s14,
+                                  fontWeight: AppStyles.bold,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
 
-                          const SizedBox(height: 36),
+                              const SizedBox(height: 36),
 
-                          _buildPasswordField(
-                            context,
-                            label: 'Current Password',
-                            hint: 'Enter your current password',
-                            controller: _currentPasswordController,
-                            obscureText: _obscureCurrentPassword,
-                            onToggleVisibility: () {
-                              setState(() {
-                                _obscureCurrentPassword =
-                                    !_obscureCurrentPassword;
-                              });
-                            },
-                          ),
+                              // CURRENT PASSWORD
+                              _buildPasswordField(
+                                context,
+                                isLoading: isLoading,
+                                label: localization.currentPassword,
+                                hint: localization.enterCurrentPassword,
+                                controller: _currentPasswordController,
+                                obscureText: _obscureCurrentPassword,
+                                onToggleVisibility: () {
+                                  setState(() {
+                                    _obscureCurrentPassword =
+                                        !_obscureCurrentPassword;
+                                  });
+                                },
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return localization
+                                        .pleaseEnterCurrentPassword;
+                                  }
+                                  return null;
+                                },
+                              ),
 
-                          const SizedBox(height: 20),
+                              const SizedBox(height: 20),
 
-                          _buildPasswordField(
-                            context,
-                            label: 'New Password',
-                            hint: 'Enter your new password',
-                            controller: _newPasswordController,
-                            obscureText: _obscureNewPassword,
-                            onToggleVisibility: () {
-                              setState(() {
-                                _obscureNewPassword = !_obscureNewPassword;
-                              });
-                            },
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your new password';
-                              }
+                              // NEW PASSWORD
+                              _buildPasswordField(
+                                context,
+                                isLoading: isLoading,
+                                label: localization.newPassword,
+                                hint: localization.enterNewPassword,
+                                controller: _newPasswordController,
+                                obscureText: _obscureNewPassword,
+                                onToggleVisibility: () {
+                                  setState(() {
+                                    _obscureNewPassword = !_obscureNewPassword;
+                                  });
+                                },
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return localization.pleaseEnterNewPassword;
+                                  }
 
-                              if (value.length < 8) {
-                                return 'Password must be at least 8 characters';
-                              }
+                                  if (value.length < 8) {
+                                    return localization.passwordMinimumLength;
+                                  }
 
-                              if (value == _currentPasswordController.text) {
-                                return 'New password must be different';
-                              }
+                                  if (value ==
+                                      _currentPasswordController.text) {
+                                    return localization
+                                        .newPasswordMustBeDifferent;
+                                  }
 
-                              return null;
-                            },
-                          ),
+                                  return null;
+                                },
+                              ),
 
-                          const SizedBox(height: 20),
+                              const SizedBox(height: 20),
 
-                          _buildPasswordField(
-                            context,
-                            label: 'Confirm New Password',
-                            hint: 'Confirm your new password',
-                            controller: _confirmPasswordController,
-                            obscureText: _obscureConfirmPassword,
-                            onToggleVisibility: () {
-                              setState(() {
-                                _obscureConfirmPassword =
-                                    !_obscureConfirmPassword;
-                              });
-                            },
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please confirm your password';
-                              }
+                              // CONFIRM PASSWORD
+                              _buildPasswordField(
+                                context,
+                                label: localization.confirmNewPassword,
+                                hint: localization.confirmYourNewPassword,
+                                controller: _confirmPasswordController,
+                                obscureText: _obscureConfirmPassword,
+                                isLoading: isLoading,
+                                onToggleVisibility: () {
+                                  setState(() {
+                                    _obscureConfirmPassword =
+                                        !_obscureConfirmPassword;
+                                  });
+                                },
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return localization.pleaseConfirmPassword;
+                                  }
 
-                              if (value != _newPasswordController.text) {
-                                return 'Passwords do not match';
-                              }
+                                  if (value != _newPasswordController.text) {
+                                    return localization.passwordsDoNotMatch;
+                                  }
 
-                              return null;
-                            },
-                          ),
+                                  return null;
+                                },
+                              ),
 
-                          const SizedBox(height: 20),
+                              const SizedBox(height: 20),
 
-                          _buildPasswordHint(context),
+                              // PASSWORD HINT
+                              _buildPasswordHint(context),
 
-                          const SizedBox(height: 32),
+                              const SizedBox(height: 32),
 
-                          BlocBuilder<ProfileCubit, ProfileState>(
-                            buildWhen: (previous, current) =>
-                                previous.changePassword.isLoading !=
-                                current.changePassword.isLoading,
-                            builder: (context, state) {
-                              return AppGradientButton(
-                                text: state.changePassword.isLoading
-                                    ? 'Changing Password...'
-                                    : 'Change Password',
-                                onPressed: state.changePassword.isLoading
-                                    ? () {}
-                                    : _onChangePassword,
-                              );
-                            },
-                          ),
+                              // CHANGE PASSWORD BUTTON
+                              BlocBuilder<ProfileCubit, ProfileState>(
+                                buildWhen: (previous, current) =>
+                                    previous.changePassword.isLoading !=
+                                    current.changePassword.isLoading,
+                                builder: (context, state) {
+                                  return AppGradientButton(
+                                    text: state.changePassword.isLoading
+                                        ? localization.changingPassword
+                                        : localization.changePassword,
+                                    onPressed: state.changePassword.isLoading
+                                        ? () {}
+                                        : _onChangePassword,
+                                  );
+                                },
+                              ),
 
-                          const SizedBox(height: 24),
-                        ],
+                              const SizedBox(height: 24),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -280,6 +311,8 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     );
   }
 
+  // ==================== PASSWORD FIELD ====================
+
   Widget _buildPasswordField(
     BuildContext context, {
     required String label,
@@ -287,6 +320,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     required TextEditingController controller,
     required bool obscureText,
     required VoidCallback onToggleVisibility,
+    required bool isLoading,
     String? Function(String?)? validator,
   }) {
     final locale = Localizations.localeOf(context);
@@ -307,15 +341,9 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
         const SizedBox(height: 9),
         TextFormField(
           controller: controller,
+          enabled: !isLoading,
           obscureText: obscureText,
-          validator:
-              validator ??
-              (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your current password';
-                }
-                return null;
-              },
+          validator: validator,
           style: AppStyles.style(
             locale: locale,
             fontSize: AppStyles.s13,
@@ -330,7 +358,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
               size: 20,
             ),
             suffixIcon: IconButton(
-              onPressed: onToggleVisibility,
+              onPressed: isLoading ? null : onToggleVisibility,
               icon: Icon(
                 obscureText
                     ? Icons.visibility_off_outlined
@@ -368,9 +396,12 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     );
   }
 
+  // ==================== PASSWORD HINT ====================
+
   Widget _buildPasswordHint(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context);
+    final localization = AppLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -383,10 +414,12 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded, color: colors.primary, size: 20),
+
           const SizedBox(width: 10),
+
           Expanded(
             child: Text(
-              'Use at least 8 characters for your new password. A combination of letters, numbers, and symbols is recommended.',
+              localization.passwordHint,
               style: AppStyles.style(
                 locale: locale,
                 fontSize: AppStyles.s12,

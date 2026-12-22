@@ -46,11 +46,9 @@ class AuthRepositoryImpl implements AuthRepositories {
       final loginEntity = responseModel.toEntity();
       final loginData = loginEntity.data;
 
-      if (loginData == null) {
+      if (!loginEntity.success || loginData == null) {
         return ErrorResponse<LoginResponseEntity>(loginEntity.message);
       }
-
-      // 2FA required: do not save session yet.
       if (loginData.twoFactorRequired) {
         return SuccessResponse<LoginResponseEntity>(loginEntity);
       }
@@ -64,6 +62,8 @@ class AuthRepositoryImpl implements AuthRepositories {
 
       await _saveSession(
         token: accessToken,
+        accessTokenExpiresAt: loginData.accessTokenExpiresAt,
+        refreshTokenExpiresAt: loginData.refreshTokenExpiresAt,
         id: user.id,
         email: user.email,
         phone: user.phone,
@@ -209,6 +209,8 @@ class AuthRepositoryImpl implements AuthRepositories {
 
       await _saveSession(
         token: accessToken,
+        accessTokenExpiresAt: loginData.accessTokenExpiresAt,
+        refreshTokenExpiresAt: loginData.refreshTokenExpiresAt,
         id: user.id,
         email: user.email,
         phone: user.phone,
@@ -227,6 +229,8 @@ class AuthRepositoryImpl implements AuthRepositories {
   Future<void> _saveSession({
     required String token,
     required String id,
+    DateTime? accessTokenExpiresAt,
+    DateTime? refreshTokenExpiresAt,
     String? email,
     String? phone,
     String? fullName,
@@ -235,8 +239,16 @@ class AuthRepositoryImpl implements AuthRepositories {
     if (token.trim().isEmpty) {
       throw Exception('Cannot save session: access token is empty.');
     }
-
-    await _sessionService.saveAccessToken(token: token);
+    // await _sessionService.saveAccessToken(
+    //   token: token,
+    //   accessTokenExpiresAt: DateTime.now().add(const Duration(minutes: 2)),
+    //   refreshTokenExpiresAt: refreshTokenExpiresAt,
+    // );
+    await _sessionService.saveAccessToken(
+      token: token,
+      accessTokenExpiresAt: accessTokenExpiresAt,
+      refreshTokenExpiresAt: refreshTokenExpiresAt,
+    );
 
     await _sessionService.saveUserData(
       id: id,
@@ -245,15 +257,16 @@ class AuthRepositoryImpl implements AuthRepositories {
       fullName: fullName ?? '',
     );
 
-    // Save 2FA status only when explicitly provided.
     if (twoFactorEnabled != null) {
       await _sessionService.saveTwoFactorStatus(twoFactorEnabled);
     }
 
     final savedToken = await _sessionService.getToken();
 
-    if (savedToken.isEmpty) {
-      throw Exception('Session saving failed: access token not found.');
+    if (savedToken != token) {
+      throw Exception(
+        'Session saving failed: access token verification failed.',
+      );
     }
   }
 }

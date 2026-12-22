@@ -12,6 +12,7 @@ class LoginDataModel {
   final DateTime? expiresAt;
   final String? accessToken;
   final DateTime? accessTokenExpiresAt;
+  final DateTime? refreshTokenExpiresAt;
   final LoginUserModel? user;
 
   const LoginDataModel({
@@ -20,6 +21,7 @@ class LoginDataModel {
     this.expiresAt,
     this.accessToken,
     this.accessTokenExpiresAt,
+    this.refreshTokenExpiresAt,
     this.user,
   });
 
@@ -35,6 +37,7 @@ class LoginDataModel {
       expiresAt: expiresAt,
       accessToken: accessToken,
       accessTokenExpiresAt: accessTokenExpiresAt,
+      refreshTokenExpiresAt: refreshTokenExpiresAt,
       user: user?.toEntity(),
     );
   }

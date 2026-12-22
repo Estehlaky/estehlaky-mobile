@@ -94,6 +94,7 @@ void main() {
         enableTwoFactor: BaseState<TwoFactorActionEntity>.success(action),
         disableTwoFactor: BaseState<TwoFactorActionEntity>.success(action),
         twoFactorStatus: BaseState<bool>.success(true),
+        logout: BaseState<void>.success(null),
       );
 
       expect(original.copyWith(), original);

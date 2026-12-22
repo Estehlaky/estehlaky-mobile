@@ -7,15 +7,15 @@ part 'refresh_data_model.g.dart';
 @JsonSerializable()
 class RefreshDataModel {
   final bool twoFactorRequired;
-  final String accessToken;
-  final DateTime accessTokenExpiresAt;
+  final String? accessToken;
+  final DateTime? accessTokenExpiresAt;
   final DateTime? refreshTokenExpiresAt;
   final LoginUserModel? user;
 
   const RefreshDataModel({
     this.twoFactorRequired = false,
-    required this.accessToken,
-    required this.accessTokenExpiresAt,
+    this.accessToken,
+    this.accessTokenExpiresAt,
     this.refreshTokenExpiresAt,
     this.user,
   });

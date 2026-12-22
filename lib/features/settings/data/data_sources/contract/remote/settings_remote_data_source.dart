@@ -12,4 +12,5 @@ abstract class SettingsRemoteDataSource {
   Future<TwoFactorActionResponseModel> disableTwoFactor(
     TwoFactorDisableRequestModel request,
   );
+  Future<void> logout();
 }

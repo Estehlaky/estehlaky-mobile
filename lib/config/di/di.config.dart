@@ -41,7 +41,7 @@ import '../../features/auth/presentation/login/cubit/login_cubit.dart' as _i179;
 import '../../features/auth/presentation/login/cubit/two_factor_cubit.dart'
     as _i953;
 import '../../features/auth/presentation/sign_up/cubit/register_cubit.dart'
-    as _i725;
+    as _i726;
 import '../../features/profile/data/client/profile_api_client.dart' as _i881;
 import '../../features/profile/data/data_sources/contract/remote/profile_remote_data_source.dart'
     as _i28;
@@ -84,6 +84,7 @@ import '../../features/settings/domain/use_cases/enable_two_factor_use_case.dart
     as _i10;
 import '../../features/settings/domain/use_cases/get_sessions_use_case.dart'
     as _i202;
+import '../../features/settings/domain/use_cases/logout_use_case.dart' as _i725;
 import '../../features/settings/domain/use_cases/request_email_confirmation_use_case.dart'
     as _i335;
 import '../../features/settings/domain/use_cases/verify_email_use_case.dart'
@@ -112,10 +113,10 @@ import 'di.dart' as _i913;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
-  _i174.GetIt init({
+  Future<_i174.GetIt> init({
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
-  }) {
+  }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final appModule = _$AppModule();
     final storageModule = _$StorageModule();
@@ -125,7 +126,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => storageModule.provideFlutterSecureStorage(),
     );
-    gh.lazySingleton<_i557.CookieJar>(() => cookieJarModule.cookieJar);
+    await gh.lazySingletonAsync<_i557.CookieJar>(
+      () => cookieJarModule.cookieJar,
+      preResolve: true,
+    );
     gh.lazySingleton<_i431.SettingsStorageService>(
       () => _i431.SettingsStorageService(),
     );
@@ -212,6 +216,25 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i560.DeviceIdService>(),
       ),
     );
+    gh.factory<_i635.SettingsRepository>(
+      () => _i850.SettingsRepositoryImpl(gh<_i358.SettingsRemoteDataSource>()),
+    );
+    gh.factory<_i548.DisableTwoFactorUseCase>(
+      () => _i548.DisableTwoFactorUseCase(gh<_i635.SettingsRepository>()),
+    );
+    gh.factory<_i10.EnableTwoFactorUseCase>(
+      () => _i10.EnableTwoFactorUseCase(gh<_i635.SettingsRepository>()),
+    );
+    gh.factory<_i335.RequestEmailConfirmationUseCase>(
+      () =>
+          _i335.RequestEmailConfirmationUseCase(gh<_i635.SettingsRepository>()),
+    );
+    gh.factory<_i565.VerifyEmailUseCase>(
+      () => _i565.VerifyEmailUseCase(gh<_i635.SettingsRepository>()),
+    );
+    gh.lazySingleton<_i725.LogoutUseCase>(
+      () => _i725.LogoutUseCase(gh<_i635.SettingsRepository>()),
+    );
     gh.factory<_i1038.LoginUseCase>(
       () => _i1038.LoginUseCase(gh<_i962.AuthRepositories>()),
     );
@@ -221,14 +244,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i814.VerifyTwoFactorUseCase>(
       () => _i814.VerifyTwoFactorUseCase(gh<_i962.AuthRepositories>()),
     );
-    gh.factory<_i725.RegisterCubit>(
-      () => _i725.RegisterCubit(gh<_i1010.RegisterUseCase>()),
+    gh.factory<_i726.RegisterCubit>(
+      () => _i726.RegisterCubit(gh<_i1010.RegisterUseCase>()),
     );
     gh.factory<_i841.DevicesRepository>(
       () => _i241.DevicesRepositoryImpl(gh<_i620.DevicesRemoteDataSource>()),
-    );
-    gh.factory<_i635.SettingsRepository>(
-      () => _i850.SettingsRepositoryImpl(gh<_i358.SettingsRemoteDataSource>()),
     );
     gh.factory<_i179.LoginCubit>(
       () => _i179.LoginCubit(
@@ -266,18 +286,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i126.DeleteSessionUseCase>(),
       ),
     );
-    gh.factory<_i548.DisableTwoFactorUseCase>(
-      () => _i548.DisableTwoFactorUseCase(gh<_i635.SettingsRepository>()),
-    );
-    gh.factory<_i10.EnableTwoFactorUseCase>(
-      () => _i10.EnableTwoFactorUseCase(gh<_i635.SettingsRepository>()),
-    );
-    gh.factory<_i335.RequestEmailConfirmationUseCase>(
-      () =>
-          _i335.RequestEmailConfirmationUseCase(gh<_i635.SettingsRepository>()),
-    );
-    gh.factory<_i565.VerifyEmailUseCase>(
-      () => _i565.VerifyEmailUseCase(gh<_i635.SettingsRepository>()),
+    gh.factory<_i792.SettingsCubit>(
+      () => _i792.SettingsCubit(
+        gh<_i335.RequestEmailConfirmationUseCase>(),
+        gh<_i565.VerifyEmailUseCase>(),
+        gh<_i10.EnableTwoFactorUseCase>(),
+        gh<_i548.DisableTwoFactorUseCase>(),
+        gh<_i105.SessionService>(),
+        gh<_i725.LogoutUseCase>(),
+      ),
     );
     gh.factory<_i36.ProfileCubit>(
       () => _i36.ProfileCubit(
@@ -290,15 +307,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i535.ForgetPasswordViewModel(
         gh<_i27.ForgetPasswordUseCase>(),
         gh<_i348.ResetPasswordUseCase>(),
-      ),
-    );
-    gh.factory<_i792.SettingsCubit>(
-      () => _i792.SettingsCubit(
-        gh<_i335.RequestEmailConfirmationUseCase>(),
-        gh<_i565.VerifyEmailUseCase>(),
-        gh<_i10.EnableTwoFactorUseCase>(),
-        gh<_i548.DisableTwoFactorUseCase>(),
-        gh<_i105.SessionService>(),
       ),
     );
     return this;

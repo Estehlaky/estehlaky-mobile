@@ -22,7 +22,7 @@ class ProfileFormWidgets {
             color: colors.primary,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: AppColors.white, size: 21),
+          child: Icon(icon, color: colors.surface, size: 21),
         ),
 
         const SizedBox(width: 12),
