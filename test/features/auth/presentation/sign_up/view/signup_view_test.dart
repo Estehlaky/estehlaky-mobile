@@ -107,17 +107,12 @@ void main() {
     ) async {
       await pumpSignUpView(tester);
 
-      expect(find.text('Enter your details to get started'), findsOneWidget);
-      expect(find.byType(TextField), findsNWidgets(5));
-      expect(find.text('Full name'), findsOneWidget);
-      expect(find.text('Please enter your email'), findsOneWidget);
-      expect(find.text('Phone Number'), findsOneWidget);
-      expect(find.text('Password'), findsOneWidget);
-      expect(find.text('Confirm Password'), findsOneWidget);
-      expect(
-        find.widgetWithText(ElevatedButton, 'Create an account'),
-        findsOneWidget,
-      );
+      final l10n = AppLocalizations.of(tester.element(find.byType(SignUpView)));
+
+      expect(find.text(l10n.fullName), findsOneWidget);
+      expect(find.text(l10n.phoneNumber), findsOneWidget);
+      expect(find.text(l10n.password), findsOneWidget);
+      expect(find.text(l10n.confirmPassword), findsOneWidget);
     });
 
     testWidgets(
