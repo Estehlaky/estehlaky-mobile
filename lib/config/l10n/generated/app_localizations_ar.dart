@@ -452,4 +452,100 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get verifyAndContinue => 'تحقق ومتابعة';
+
+  @override
+  String get profileLoadError => 'فشل تحميل الملف الشخصي';
+
+  @override
+  String get profileImagePickError => 'فشل اختيار الصورة الشخصية';
+
+  @override
+  String get profileUpdateSuccess => 'تم تحديث الملف الشخصي بنجاح';
+
+  @override
+  String get pleaseEnterPhone => 'من فضلك أدخل رقم الهاتف';
+
+  @override
+  String get invalidEgyptianPhone => 'من فضلك أدخل رقم هاتف مصري صحيح';
+
+  @override
+  String get pleaseEnterName => 'من فضلك أدخل الاسم';
+
+  @override
+  String get personalInformation => 'المعلومات الشخصية';
+
+  @override
+  String get managePersonalDetails => 'إدارة بياناتك الشخصية';
+
+  @override
+  String get enterFullName => 'أدخل اسمك بالكامل';
+
+  @override
+  String get emailAddress => 'البريد الإلكتروني';
+
+  @override
+  String get yourEmailAddress => 'بريدك الإلكتروني';
+
+  @override
+  String get enterPhoneNumber => 'أدخل رقم الهاتف';
+
+  @override
+  String get accountSecurity => 'أمان الحساب';
+
+  @override
+  String get manageAccountSecurity => 'إدارة أمان حسابك';
+
+  @override
+  String get updatePersonalInformation => 'قم بتحديث معلوماتك الشخصية';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get changePasswordDescription =>
+      'أنشئ كلمة مرور قوية للحفاظ على أمان حسابك.';
+
+  @override
+  String get enterCurrentPassword => 'أدخل كلمة المرور الحالية';
+
+  @override
+  String get pleaseEnterCurrentPassword => 'من فضلك أدخل كلمة المرور الحالية';
+
+  @override
+  String get enterNewPassword => 'أدخل كلمة المرور الجديدة';
+
+  @override
+  String get pleaseEnterNewPassword => 'من فضلك أدخل كلمة المرور الجديدة';
+
+  @override
+  String get passwordMinimumLength => 'يجب ألا تقل كلمة المرور عن 8 أحرف';
+
+  @override
+  String get newPasswordMustBeDifferent =>
+      'يجب أن تختلف كلمة المرور الجديدة عن الحالية';
+
+  @override
+  String get confirmNewPassword => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String get confirmYourNewPassword => 'أكد كلمة المرور الجديدة';
+
+  @override
+  String get pleaseConfirmPassword => 'من فضلك أكد كلمة المرور';
+
+  @override
+  String get passwordHint =>
+      'استخدم 8 أحرف على الأقل لكلمة المرور الجديدة. يُنصح باستخدام مزيج من الحروف والأرقام والرموز.';
+
+  @override
+  String get changingPassword => 'جارٍ تغيير كلمة المرور...';
+
+  @override
+  String get passwordChangedSuccessfully => 'تم تغيير كلمة المرور بنجاح';
+
+  @override
+  String get logoutConfirmation => 'هل أنت متأكد أنك تريد تسجيل الخروج؟';
+
+  @override
+  String get logout => 'تسجيل الخروج';
 }

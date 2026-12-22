@@ -1,13 +1,12 @@
-import 'package:equatable/equatable.dart';
+import 'package:estehlaky/features/auth/domain/entities/login_entities/login_user_entity.dart';
 
-import 'login_user_entity.dart';
-
-class LoginDataEntity extends Equatable {
+class LoginDataEntity {
   final bool twoFactorRequired;
   final String? challengeId;
   final DateTime? expiresAt;
   final String? accessToken;
   final DateTime? accessTokenExpiresAt;
+  final DateTime? refreshTokenExpiresAt;
   final LoginUserEntity? user;
 
   const LoginDataEntity({
@@ -16,16 +15,7 @@ class LoginDataEntity extends Equatable {
     this.expiresAt,
     this.accessToken,
     this.accessTokenExpiresAt,
+    this.refreshTokenExpiresAt,
     this.user,
   });
-
-  @override
-  List<Object?> get props => [
-    twoFactorRequired,
-    challengeId,
-    expiresAt,
-    accessToken,
-    accessTokenExpiresAt,
-    user,
-  ];
 }

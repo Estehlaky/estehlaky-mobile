@@ -15,6 +15,9 @@ class SettingsState extends Equatable {
   final BaseState<TwoFactorActionEntity> disableTwoFactor;
   final BaseState<bool> twoFactorStatus;
 
+  // Logout
+  final BaseState<void> logout;
+
   const SettingsState({
     required this.requestEmailConfirmation,
     required this.verifyEmail,
@@ -22,6 +25,7 @@ class SettingsState extends Equatable {
     required this.enableTwoFactor,
     required this.disableTwoFactor,
     required this.twoFactorStatus,
+    required this.logout,
   });
 
   SettingsState.initial()
@@ -33,6 +37,7 @@ class SettingsState extends Equatable {
         enableTwoFactor: BaseState<TwoFactorActionEntity>.initial(),
         disableTwoFactor: BaseState<TwoFactorActionEntity>.initial(),
         twoFactorStatus: BaseState<bool>.initial(),
+        logout: BaseState<void>.initial(),
       );
 
   SettingsState copyWith({
@@ -42,6 +47,7 @@ class SettingsState extends Equatable {
     BaseState<TwoFactorActionEntity>? enableTwoFactor,
     BaseState<TwoFactorActionEntity>? disableTwoFactor,
     BaseState<bool>? twoFactorStatus,
+    BaseState<void>? logout,
   }) {
     return SettingsState(
       requestEmailConfirmation:
@@ -52,6 +58,7 @@ class SettingsState extends Equatable {
       enableTwoFactor: enableTwoFactor ?? this.enableTwoFactor,
       disableTwoFactor: disableTwoFactor ?? this.disableTwoFactor,
       twoFactorStatus: twoFactorStatus ?? this.twoFactorStatus,
+      logout: logout ?? this.logout,
     );
   }
 
@@ -63,5 +70,6 @@ class SettingsState extends Equatable {
     enableTwoFactor,
     disableTwoFactor,
     twoFactorStatus,
+    logout,
   ];
 }

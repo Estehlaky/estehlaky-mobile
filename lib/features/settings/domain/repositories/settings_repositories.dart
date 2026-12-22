@@ -14,4 +14,5 @@ abstract class SettingsRepository {
   Future<BaseResponse<TwoFactorActionEntity>> disableTwoFactor(
     TwoFactorDisableRequestEntity request,
   );
+  Future<void> logout();
 }

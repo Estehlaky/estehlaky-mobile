@@ -6,6 +6,7 @@ import 'package:estehlaky/features/settings/domain/entities/confirm_emails_entit
 import 'package:estehlaky/features/settings/domain/entities/confirm_emails_entities/verify_email_request_entity.dart';
 import 'package:estehlaky/features/settings/domain/entities/two_factor_enable_disable_entities/two_factor_action_entity.dart';
 import 'package:estehlaky/features/settings/domain/entities/two_factor_enable_disable_entities/two_factor_disable_request_entity.dart';
+import 'package:estehlaky/features/settings/domain/use_cases/logout_use_case.dart';
 
 import 'package:estehlaky/features/settings/domain/use_cases/request_email_confirmation_use_case.dart';
 import 'package:estehlaky/features/settings/domain/use_cases/verify_email_use_case.dart';
@@ -24,13 +25,14 @@ class SettingsCubit extends Cubit<SettingsState> {
   final EnableTwoFactorUseCase _enableTwoFactorUseCase;
   final DisableTwoFactorUseCase _disableTwoFactorUseCase;
   final SessionService _sessionService;
-
+  final LogoutUseCase _logoutUseCase;
   SettingsCubit(
     this._requestEmailConfirmationUseCase,
     this._verifyEmailUseCase,
     this._enableTwoFactorUseCase,
     this._disableTwoFactorUseCase,
     this._sessionService,
+    this._logoutUseCase,
   ) : super(SettingsState.initial());
 
   // ==================== EMAIL CONFIRMATION ====================
@@ -360,5 +362,31 @@ class SettingsCubit extends Cubit<SettingsState> {
         disableTwoFactor: BaseState<TwoFactorActionEntity>.initial(),
       ),
     );
+  }
+  // ==================== LOGOUT ====================
+
+  // ==================== LOGOUT ====================
+
+  Future<void> logout() async {
+    emit(state.copyWith(logout: BaseState<void>.loading()));
+
+    try {
+      // 1. Call logout API.
+      await _logoutUseCase();
+
+      // 2. Clear local session.
+      await _sessionService.clearSession();
+
+      // 3. Emit success.
+      emit(state.copyWith(logout: BaseState<void>.success(null)));
+    } catch (e) {
+      debugPrint('Logout failed: $e');
+
+      emit(state.copyWith(logout: BaseState<void>.error(e.toString())));
+    }
+  }
+
+  void resetLogoutState() {
+    emit(state.copyWith(logout: BaseState<void>.initial()));
   }
 }
