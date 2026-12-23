@@ -1,10 +1,13 @@
 import 'dart:io';
 
 import 'package:estehlaky/config/di/di.dart';
+import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
 import 'package:estehlaky/config/storage/secure_storage_service.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
+import 'package:estehlaky/core/utils/app_snack_bar.dart';
+import 'package:estehlaky/core/utils/retry_view.dart';
 import 'package:estehlaky/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:estehlaky/features/profile/presentation/cubit/profile_state.dart';
 import 'package:estehlaky/features/settings/presentation/cubit/settings_cubit.dart';
@@ -13,7 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-//  settingsview
+// ==================== SETTINGS VIEW ====================
+
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
 
@@ -129,6 +133,14 @@ class _SettingsViewState extends State<SettingsView> {
             return const SettingsShimmer();
           }
 
+          if (profileState.getProfile.errorMessage != null && profile == null) {
+            return RetryView(
+              buttonText: localization.retry,
+              onRetry: () {
+                context.read<ProfileCubit>().getProfile();
+              },
+            );
+          }
           return LayoutBuilder(
             builder: (context, constraints) {
               final screenWidth = constraints.maxWidth;
@@ -247,7 +259,7 @@ class _SettingsViewState extends State<SettingsView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name.isEmpty ? 'User' : name,
+                  name.isEmpty ? localization.user : name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppStyles.style(
@@ -322,7 +334,7 @@ class _SettingsViewState extends State<SettingsView> {
   Future<void> _showLogoutConfirmation(BuildContext context) async {
     final colors = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context);
-    final l10n = AppLocalizations.of(context);
+    final localization = AppLocalizations.of(context);
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -331,7 +343,7 @@ class _SettingsViewState extends State<SettingsView> {
           backgroundColor: colors.onPrimary,
           icon: Icon(Icons.logout_rounded, color: colors.error, size: 32),
           title: Text(
-            l10n.logout,
+            localization.logout,
             style: AppStyles.style(
               locale: locale,
               fontSize: AppStyles.s20,
@@ -340,7 +352,7 @@ class _SettingsViewState extends State<SettingsView> {
             ),
           ),
           content: Text(
-            l10n.logoutConfirmation,
+            localization.logoutConfirmation,
             style: AppStyles.style(
               locale: locale,
               fontSize: AppStyles.s16_4789,
@@ -351,7 +363,7 @@ class _SettingsViewState extends State<SettingsView> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(l10n.cancel),
+              child: Text(localization.cancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -359,7 +371,7 @@ class _SettingsViewState extends State<SettingsView> {
                 foregroundColor: colors.onError,
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(l10n.logout),
+              child: Text(localization.logout),
             ),
           ],
         );
@@ -372,8 +384,12 @@ class _SettingsViewState extends State<SettingsView> {
   }
 
   // ==================== PERFORM LOGOUT ====================
+
   Future<void> _performLogout() async {
     final settingsCubit = context.read<SettingsCubit>();
+
+    // Prevent duplicate logout requests.
+    if (settingsCubit.state.logout.isLoading) return;
 
     await settingsCubit.logout();
 
@@ -383,20 +399,20 @@ class _SettingsViewState extends State<SettingsView> {
 
     if (logoutState.errorMessage == null) {
       context.go(AppRoutes.login);
-    } else {
-      final colors = Theme.of(context).colorScheme;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            logoutState.errorMessage ?? 'Logout failed. Please try again.',
-          ),
-          backgroundColor: colors.error,
-        ),
-      );
-
-      settingsCubit.resetLogoutState();
+      return;
     }
+
+    final localization = AppLocalizations.of(context);
+
+    AppSnackBar.showError(
+      context,
+      message: ApiErrorLocalizer.getMessage(
+        localization,
+        logoutState.errorMessage,
+      ),
+    );
+
+    settingsCubit.resetLogoutState();
   }
 }
 

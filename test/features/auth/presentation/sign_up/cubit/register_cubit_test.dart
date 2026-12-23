@@ -1,3 +1,4 @@
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/features/auth/domain/entities/register_entities/register_request_entity.dart';
 import 'package:estehlaky/features/auth/domain/entities/register_entities/register_response_entity.dart';
@@ -101,10 +102,12 @@ void main() {
       );
 
       expect(registerCubit.state.register.isLoading, isFalse);
+
       expect(
         registerCubit.state.register.errorMessage,
-        'Register response is empty',
+        ApiErrorCode.general.name,
       );
+
       expect(registerCubit.state.register.data, isNull);
     });
 
@@ -121,10 +124,12 @@ void main() {
       );
 
       expect(registerCubit.state.register.isLoading, isFalse);
+
       expect(
         registerCubit.state.register.errorMessage,
-        contains('Request failed'),
+        ApiErrorCode.general.name,
       );
+
       expect(registerCubit.state.register.data, isNull);
     });
 

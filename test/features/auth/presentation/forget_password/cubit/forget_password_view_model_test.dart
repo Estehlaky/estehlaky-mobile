@@ -1,3 +1,4 @@
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/features/auth/domain/use_cases/forget_password_usecase.dart';
 import 'package:estehlaky/features/auth/domain/use_cases/reset_password_usecase.dart';
@@ -132,10 +133,8 @@ void main() {
         confirmPassword: 'new-password',
       );
 
-      expect(
-        viewModel.state.errorMessage,
-        'Email is missing. Please try again.',
-      );
+      expect(viewModel.state.errorMessage, ApiErrorCode.validation.name);
+
       verifyNever(
         () => mockResetPasswordUseCase.execute(
           email: any(named: 'email'),
@@ -149,6 +148,7 @@ void main() {
     test('reports missing OTP before attempting password reset', () async {
       when(() => mockForgetPasswordUseCase.execute(email: any(named: 'email')))
           .thenAnswer((_) async => SuccessResponse<void>(null));
+
       await viewModel.checkEmail('user@example.com');
 
       await viewModel.resetPassword(
@@ -156,7 +156,8 @@ void main() {
         confirmPassword: 'new-password',
       );
 
-      expect(viewModel.state.errorMessage, 'Please enter the OTP.');
+      expect(viewModel.state.errorMessage, ApiErrorCode.validation.name);
+
       verifyNever(
         () => mockResetPasswordUseCase.execute(
           email: any(named: 'email'),
@@ -177,7 +178,8 @@ void main() {
           confirmPassword: 'different-password',
         );
 
-        expect(viewModel.state.errorMessage, 'Passwords do not match.');
+        expect(viewModel.state.errorMessage, ApiErrorCode.validation.name);
+
         verifyNever(
           () => mockResetPasswordUseCase.execute(
             email: any(named: 'email'),

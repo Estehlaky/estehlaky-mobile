@@ -1,3 +1,4 @@
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/config/base_state/base_state.dart';
 import 'package:estehlaky/features/auth/domain/entities/2fa/two_factor_request_entity.dart';
@@ -15,6 +16,7 @@ import 'login_state.dart';
 class LoginCubit extends Cubit<LoginState> {
   final LoginUseCase _loginUseCase;
   final VerifyTwoFactorUseCase _verifyTwoFactorUseCase;
+
   LoginCubit(this._loginUseCase, this._verifyTwoFactorUseCase)
     : super(LoginState.initial());
 
@@ -38,7 +40,7 @@ class LoginCubit extends Cubit<LoginState> {
             emit(
               state.copyWith(
                 login: BaseState<LoginResponseEntity>.error(
-                  'Login response is empty',
+                  ApiErrorCode.general.name,
                 ),
               ),
             );
@@ -62,7 +64,13 @@ class LoginCubit extends Cubit<LoginState> {
       debugPrint('LOGIN ERROR: $e');
       debugPrint('STACK TRACE: $stackTrace');
 
-      emit(state.copyWith(login: BaseState.error(e.toString())));
+      emit(
+        state.copyWith(
+          login: BaseState<LoginResponseEntity>.error(
+            ApiErrorCode.general.name,
+          ),
+        ),
+      );
     }
   }
 
@@ -94,7 +102,7 @@ class LoginCubit extends Cubit<LoginState> {
             emit(
               state.copyWith(
                 verification: BaseState<LoginResponseEntity>.error(
-                  'Two-factor verification response is empty',
+                  ApiErrorCode.general.name,
                 ),
               ),
             );
@@ -122,7 +130,9 @@ class LoginCubit extends Cubit<LoginState> {
 
       emit(
         state.copyWith(
-          verification: BaseState<LoginResponseEntity>.error(e.toString()),
+          verification: BaseState<LoginResponseEntity>.error(
+            ApiErrorCode.general.name,
+          ),
         ),
       );
     }

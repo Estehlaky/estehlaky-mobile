@@ -1037,7 +1037,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordChangedSuccessfully.
   ///
   /// In en, this message translates to:
-  /// **'Password changed successfully'**
+  /// **'Your password has been changed successfully.'**
   String get passwordChangedSuccessfully;
 
   /// No description provided for @logoutConfirmation.
@@ -1051,6 +1051,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logout'**
   String get logout;
+
+  /// No description provided for @apiGeneralError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again later.'**
+  String get apiGeneralError;
+
+  /// No description provided for @apiConnectionTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection timed out. Please check your internet connection and try again.'**
+  String get apiConnectionTimeout;
+
+  /// No description provided for @apiNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please check your network and try again.'**
+  String get apiNoConnection;
+
+  /// No description provided for @apiSecurityError.
+  ///
+  /// In en, this message translates to:
+  /// **'A security error occurred. Please try again later.'**
+  String get apiSecurityError;
+
+  /// No description provided for @apiRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was cancelled.'**
+  String get apiRequestCancelled;
+
+  /// No description provided for @apiBadRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid information. Please check your details and try again.'**
+  String get apiBadRequest;
+
+  /// No description provided for @apiUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired or your credentials are invalid. Please log in again.'**
+  String get apiUnauthorized;
+
+  /// No description provided for @apiForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to perform this action.'**
+  String get apiForbidden;
+
+  /// No description provided for @apiNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested resource could not be found.'**
+  String get apiNotFound;
+
+  /// No description provided for @apiConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This request conflicts with existing information. Please check your details.'**
+  String get apiConflict;
+
+  /// No description provided for @apiValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your information and try again.'**
+  String get apiValidationError;
+
+  /// No description provided for @apiTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment before trying again.'**
+  String get apiTooManyRequests;
+
+  /// No description provided for @apiServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is temporarily unavailable. Please try again in a few moments.'**
+  String get apiServerError;
+
+  /// No description provided for @otpResentSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'A new verification code has been sent.'**
+  String get otpResentSuccessfully;
+
+  /// No description provided for @user.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get user;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @somethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get somethingWentWrong;
+
+  /// No description provided for @emailAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is already verified.'**
+  String get emailAlreadyVerified;
+
+  /// No description provided for @passwordChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to change your password. Please check your current password and try again.'**
+  String get passwordChangeFailed;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email/phone number or password. Please try again.'**
+  String get loginFailed;
 }
 
 class _AppLocalizationsDelegate

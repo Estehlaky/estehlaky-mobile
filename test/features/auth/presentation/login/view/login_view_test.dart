@@ -152,7 +152,7 @@ void main() {
       verifyNever(() => mockLoginUseCase(any()));
     });
 
-    testWidgets('should submit phone credentials and display errors', (
+    testWidgets('should submit phone credentials and display custom error', (
       tester,
     ) async {
       when(() => mockLoginUseCase(any())).thenAnswer(
@@ -170,7 +170,10 @@ void main() {
       await tapSignIn(tester);
       await tester.pumpAndSettle();
 
-      expect(find.text('Invalid credentials'), findsOneWidget);
+      expect(
+        find.text('Invalid email/phone number or password. Please try again.'),
+        findsOneWidget,
+      );
 
       final request =
           verify(() => mockLoginUseCase(captureAny())).captured.single

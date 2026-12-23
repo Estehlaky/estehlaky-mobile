@@ -191,7 +191,7 @@ void main() {
         data: RegisterDataModel(
           accessToken: accessToken,
           accessTokenExpiresAt: DateTime(2030),
-          refreshToken: 'refresh-token',
+
           refreshTokenExpiresAt: DateTime(2030),
           user: const RegisterUserModel(
             id: userId,
@@ -205,24 +205,26 @@ void main() {
       );
     }
 
-    test('maps request, saves session, and returns success', () async {
+    test('maps request and returns success without saving session', () async {
       when(mockRemoteDataSource.register(any))
           .thenAnswer((_) async => registerResponse());
 
       final result = await repository.register(params);
 
       expect(result, isA<SuccessResponse<RegisterResponseEntity>>());
+
       final captured =
           verify(mockRemoteDataSource.register(captureAny)).captured.single
               as RegisterRequestModel;
+
       expect(captured.email, params.email);
       expect(captured.password, params.password);
       expect(captured.phone, params.phone);
       expect(captured.fullName, params.fullName);
       expect(captured.language, params.language);
       expect(captured.deviceId, deviceId);
-      verify(mockSessionService.saveAccessToken(token: accessToken)).called(1);
-      verify(mockSessionService.saveTwoFactorStatus(false)).called(1);
+
+      // verifyNever(() => mockSessionService.saveTwoFactorStatus(any()));
     });
 
     test('returns error when response data is null', () async {

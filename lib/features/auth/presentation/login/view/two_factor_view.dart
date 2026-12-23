@@ -1,4 +1,5 @@
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/core/constant/app_images.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
@@ -42,6 +43,10 @@ class _TwoFactorViewState extends State<TwoFactorView> {
   }
 
   void _verifyOtp() {
+    if (context.read<TwoFactorCubit>().state.verification.isLoading) {
+      return;
+    }
+
     final l10n = AppLocalizations.of(context);
 
     if (_otp.length != 6) {
@@ -71,8 +76,13 @@ class _TwoFactorViewState extends State<TwoFactorView> {
 
         if (verification.isLoading) return;
 
-        if (verification.errorMessage != null) {
-          AppSnackBar.showError(context, message: verification.errorMessage!);
+        final errorCode = verification.errorMessage;
+
+        if (errorCode != null && errorCode.isNotEmpty) {
+          AppSnackBar.showError(
+            context,
+            message: ApiErrorLocalizer.getMessage(l10n, errorCode),
+          );
           return;
         }
 
@@ -83,7 +93,7 @@ class _TwoFactorViewState extends State<TwoFactorView> {
         if (response.success) {
           context.go(AppRoutes.home);
         } else {
-          AppSnackBar.showError(context, message: response.message);
+          AppSnackBar.showError(context, message: l10n.apiGeneralError);
         }
       },
       builder: (context, state) {
@@ -203,6 +213,7 @@ class _TwoFactorViewState extends State<TwoFactorView> {
                             AbsorbPointer(
                               absorbing: isLoading,
                               child: OtpPin(
+                                key: ValueKey(_verificationMethod),
                                 onChanged: (otp) {
                                   _otp = otp;
                                 },
@@ -216,7 +227,7 @@ class _TwoFactorViewState extends State<TwoFactorView> {
 
                             AppGradientButton(
                               text: l10n.verifyAndContinue,
-                              onPressed: isLoading ? () {} : _verifyOtp,
+                              onPressed: isLoading ? null : _verifyOtp,
                               isLoading: isLoading,
                             ),
 
@@ -272,7 +283,6 @@ class _TwoFactorViewState extends State<TwoFactorView> {
     final l10n = AppLocalizations.of(context);
 
     final hasEmail = widget.email != null && widget.email!.isNotEmpty;
-
     final hasPhone = widget.phone != null && widget.phone!.isNotEmpty;
 
     return Container(

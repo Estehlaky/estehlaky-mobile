@@ -1,3 +1,4 @@
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:estehlaky/config/api_error_handler/api_error_handler.dart';
 import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/config/device_id/device_id_services.dart';
@@ -47,8 +48,9 @@ class AuthRepositoryImpl implements AuthRepositories {
       final loginData = loginEntity.data;
 
       if (!loginEntity.success || loginData == null) {
-        return ErrorResponse<LoginResponseEntity>(loginEntity.message);
+        return ErrorResponse<LoginResponseEntity>(ApiErrorCode.general.name);
       }
+
       if (loginData.twoFactorRequired) {
         return SuccessResponse<LoginResponseEntity>(loginEntity);
       }
@@ -57,7 +59,7 @@ class AuthRepositoryImpl implements AuthRepositories {
       final user = loginData.user;
 
       if (accessToken == null || accessToken.trim().isEmpty || user == null) {
-        return ErrorResponse<LoginResponseEntity>('Invalid login response.');
+        return ErrorResponse<LoginResponseEntity>(ApiErrorCode.general.name);
       }
 
       await _saveSession(
@@ -95,21 +97,23 @@ class AuthRepositoryImpl implements AuthRepositories {
       );
 
       final responseModel = await _remoteDataSource.register(request);
+
       final registerEntity = responseModel.toEntity();
       final registerData = registerEntity.data;
 
-      if (registerData == null) {
-        return ErrorResponse<RegisterResponseEntity>(registerEntity.message);
+      if (!registerEntity.success || registerData == null) {
+        return ErrorResponse<RegisterResponseEntity>(ApiErrorCode.general.name);
       }
 
-      await _saveSession(
-        token: registerData.accessToken,
-        id: registerData.user.id,
-        email: registerData.user.email,
-        phone: registerData.user.phone,
-        fullName: registerData.user.fullName,
-        twoFactorEnabled: false,
-      );
+      final accessToken = registerData.accessToken;
+      final user = registerData.user;
+
+      if (accessToken.trim().isEmpty || user.id.isEmpty) {
+        return ErrorResponse<RegisterResponseEntity>(ApiErrorCode.general.name);
+      }
+
+      // Do not save the session after registration.
+      // The user must log in manually.
 
       return SuccessResponse<RegisterResponseEntity>(registerEntity);
     } on Exception catch (e) {
@@ -131,9 +135,7 @@ class AuthRepositoryImpl implements AuthRepositories {
       );
 
       if (!response.success) {
-        return ErrorResponse<void>(
-          response.message ?? 'Email is not registered',
-        );
+        return ErrorResponse<void>(ApiErrorCode.general.name);
       }
 
       return SuccessResponse<void>(null);
@@ -160,7 +162,7 @@ class AuthRepositoryImpl implements AuthRepositories {
       );
 
       if (!response.success) {
-        return ErrorResponse<void>(response.message);
+        return ErrorResponse<void>(ApiErrorCode.general.name);
       }
 
       return SuccessResponse<void>(null);
@@ -192,7 +194,7 @@ class AuthRepositoryImpl implements AuthRepositories {
       final loginData = responseEntity.data;
 
       if (!responseEntity.success || loginData == null) {
-        return ErrorResponse<LoginResponseEntity>(responseEntity.message);
+        return ErrorResponse<LoginResponseEntity>(ApiErrorCode.general.name);
       }
 
       final accessToken = loginData.accessToken;
@@ -202,9 +204,7 @@ class AuthRepositoryImpl implements AuthRepositories {
           accessToken == null ||
           accessToken.trim().isEmpty ||
           user == null) {
-        return ErrorResponse<LoginResponseEntity>(
-          'Invalid two-factor authentication response.',
-        );
+        return ErrorResponse<LoginResponseEntity>(ApiErrorCode.general.name);
       }
 
       await _saveSession(
@@ -239,11 +239,7 @@ class AuthRepositoryImpl implements AuthRepositories {
     if (token.trim().isEmpty) {
       throw Exception('Cannot save session: access token is empty.');
     }
-    // await _sessionService.saveAccessToken(
-    //   token: token,
-    //   accessTokenExpiresAt: DateTime.now().add(const Duration(minutes: 2)),
-    //   refreshTokenExpiresAt: refreshTokenExpiresAt,
-    // );
+
     await _sessionService.saveAccessToken(
       token: token,
       accessTokenExpiresAt: accessTokenExpiresAt,

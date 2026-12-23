@@ -1,4 +1,5 @@
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:estehlaky/core/utils/app_snack_bar.dart';
 import 'package:estehlaky/features/settings/presentation/cubit/settings_cubit.dart';
@@ -15,25 +16,44 @@ class ConfirmEmailCard extends StatelessWidget {
 
   Future<void> _handleRequestConfirmation(BuildContext context) async {
     final cubit = context.read<SettingsCubit>();
+    final localization = AppLocalizations.of(context);
+
+    if (cubit.state.requestEmailConfirmation.isLoading ||
+        cubit.state.verifyEmail.isLoading) {
+      return;
+    }
+
+    if (cubit.state.emailVerificationStatus.data == true) {
+      _showMessage(context, localization.emailAlreadyVerified);
+      return;
+    }
 
     await cubit.requestEmailConfirmation();
 
     if (!context.mounted) return;
 
-    if (cubit.state.emailVerificationStatus.data == true) {
-      _showMessage(context, 'Your email is already verified.');
+    final currentState = cubit.state;
+
+    if (currentState.emailVerificationStatus.data == true) {
+      _showMessage(context, localization.emailAlreadyVerified);
       return;
     }
 
-    final requestState = cubit.state.requestEmailConfirmation;
+    final requestState = currentState.requestEmailConfirmation;
     final response = requestState.data;
+
+    if (requestState.errorMessage != null) {
+      _showMessage(
+        context,
+        ApiErrorLocalizer.getMessage(localization, requestState.errorMessage),
+      );
+      return;
+    }
 
     if (response == null || !response.success) {
       _showMessage(
         context,
-        requestState.errorMessage ??
-            response?.message ??
-            AppLocalizations.of(context).failedToSendVerificationCode,
+        response?.message ?? localization.failedToSendVerificationCode,
       );
       return;
     }
@@ -50,18 +70,25 @@ class ConfirmEmailCard extends StatelessWidget {
 
     final verifyState = cubit.state.verifyEmail;
     final verifyResponse = verifyState.data;
-    final isVerified = cubit.state.emailVerificationStatus.data == true;
 
-    if (isVerified && verifyResponse != null && verifyResponse.success) {
-      _showMessage(context, verifyResponse.message);
-    } else {
+    if (cubit.state.emailVerificationStatus.data == true &&
+        verifyResponse?.success == true) {
+      _showMessage(context, verifyResponse!.message);
+      return;
+    }
+
+    if (verifyState.errorMessage != null) {
       _showMessage(
         context,
-        verifyState.errorMessage ??
-            verifyResponse?.message ??
-            AppLocalizations.of(context).emailVerificationFailed,
+        ApiErrorLocalizer.getMessage(localization, verifyState.errorMessage),
       );
+      return;
     }
+
+    _showMessage(
+      context,
+      verifyResponse?.message ?? localization.emailVerificationFailed,
+    );
   }
 
   Future<String?> _showOtpDialog(BuildContext context) {
@@ -90,6 +117,7 @@ class ConfirmEmailCard extends StatelessWidget {
             state.emailVerificationStatus.isLoading ||
             state.requestEmailConfirmation.isLoading ||
             state.verifyEmail.isLoading;
+
         return SectionCard(
           child: Column(
             children: [
@@ -148,13 +176,12 @@ class ConfirmEmailCard extends StatelessWidget {
                         fontSize: AppStyles.s13_5,
                         fontWeight: AppStyles.bold,
                         color: colors.onSurface,
-                        // decoration: TextDecoration.underline,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   OutlinedButton(
-                    onPressed: (isVerified || isLoading)
+                    onPressed: (isVerified || isLoading || email.isEmpty)
                         ? null
                         : () => _handleRequestConfirmation(context),
                     style: OutlinedButton.styleFrom(
