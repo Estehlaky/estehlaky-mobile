@@ -1,5 +1,4 @@
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
-import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/core/constant/app_images.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
