@@ -1,3 +1,4 @@
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/features/auth/domain/entities/2fa/two_factor_request_entity.dart';
 import 'package:estehlaky/features/auth/domain/entities/login_entities/login_request_entity.dart';
@@ -113,7 +114,9 @@ void main() {
       await loginCubit.login(email: 'test@example.com', password: '123456');
 
       expect(loginCubit.state.login.isLoading, isFalse);
-      expect(loginCubit.state.login.errorMessage, 'Login response is empty');
+
+      expect(loginCubit.state.login.errorMessage, ApiErrorCode.general.name);
+
       expect(loginCubit.state.login.data, isNull);
     });
 
@@ -124,13 +127,11 @@ void main() {
       await loginCubit.login(email: 'test@example.com', password: '123456');
 
       expect(loginCubit.state.login.isLoading, isFalse);
-      expect(
-        loginCubit.state.login.errorMessage,
-        contains('Something went wrong'),
-      );
+
+      expect(loginCubit.state.login.errorMessage, ApiErrorCode.general.name);
+
       expect(loginCubit.state.login.data, isNull);
     });
-
     test('should pass correct parameters to login use case', () async {
       when(() => mockLoginUseCase(any())).thenAnswer(
         (_) async => SuccessResponse<LoginResponseEntity>(loginResponse),
@@ -234,10 +235,12 @@ void main() {
       );
 
       expect(loginCubit.state.verification.isLoading, isFalse);
+
       expect(
         loginCubit.state.verification.errorMessage,
-        'Two-factor verification response is empty',
+        ApiErrorCode.general.name,
       );
+
       expect(loginCubit.state.verification.data, isNull);
     });
 
@@ -254,14 +257,15 @@ void main() {
         );
 
         expect(loginCubit.state.verification.isLoading, isFalse);
+
         expect(
           loginCubit.state.verification.errorMessage,
-          contains('Verification failed'),
+          ApiErrorCode.general.name,
         );
+
         expect(loginCubit.state.verification.data, isNull);
       },
     );
-
     test('should pass correct parameters to verification use case', () async {
       when(() => mockVerifyTwoFactorUseCase(any())).thenAnswer(
         (_) async => SuccessResponse<LoginResponseEntity>(loginResponse),
