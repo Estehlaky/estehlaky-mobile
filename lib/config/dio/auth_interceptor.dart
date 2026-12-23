@@ -10,7 +10,6 @@ import 'package:estehlaky/core/constant/app_constants.dart';
 import 'package:estehlaky/core/constant/endpoints.dart';
 import 'package:estehlaky/features/auth/data/models/refresh_token_model/refresh_request_model.dart';
 import 'package:estehlaky/features/auth/data/models/refresh_token_model/refresh_response_model.dart';
-import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 @lazySingleton
@@ -91,14 +90,12 @@ class AuthInterceptor extends QueuedInterceptor {
     final hasToken = requestOptions.headers.containsKey(
       AppConstants.authorizationHeaderKey,
     );
-
-    debugPrint('========== API ERROR ==========');
-    debugPrint('URL: ${requestOptions.uri}');
-    debugPrint('STATUS: ${err.response?.statusCode}');
-    debugPrint('REQUEST BODY: ${requestOptions.data}');
-    debugPrint('RESPONSE BODY: ${err.response?.data}');
-    debugPrint('================================');
-
+    // debugPrint('========== API ERROR ==========');
+    // debugPrint('URL: ${err.requestOptions.uri}');
+    // debugPrint('STATUS: ${err.response?.statusCode}');
+    // debugPrint('REQUEST BODY: ${err.requestOptions.data}');
+    // debugPrint('RESPONSE BODY: ${err.response?.data}');
+    // debugPrint('================================');
     _logRefresh('Request failed: ${requestOptions.path}');
     _logRefresh('HTTP status: ${err.response?.statusCode}');
 
