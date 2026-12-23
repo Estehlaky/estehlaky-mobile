@@ -5,6 +5,7 @@ import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
 import 'package:estehlaky/config/storage/secure_storage_service.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/utils/app_snack_bar.dart';
+import 'package:estehlaky/core/utils/retry_view.dart';
 import 'package:estehlaky/features/profile/data/models/profile_models/update_profile_request_model.dart';
 import 'package:estehlaky/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:estehlaky/features/profile/presentation/cubit/profile_state.dart';
@@ -241,6 +242,9 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   // ==================== BUILD ====================
+  void _retryGetProfile() {
+    context.read<ProfileCubit>().getProfile();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -254,15 +258,6 @@ class _ProfileViewState extends State<ProfileView> {
         if (state.getProfile.data != null) {
           _populateProfileFields(state);
         }
-        // GET PROFILE ERROR
-        else if (state.getProfile.errorMessage != null) {
-          AppSnackBar.showError(
-            context,
-            message: state.getProfile.errorMessage!,
-          );
-
-          context.read<ProfileCubit>().resetGetProfileState();
-        }
 
         // UPDATE PROFILE
         if (state.updateProfile.data != null ||
@@ -273,9 +268,19 @@ class _ProfileViewState extends State<ProfileView> {
 
       builder: (context, state) {
         final localization = AppLocalizations.of(context);
-        Theme.of(context).colorScheme;
+
         if (state.getProfile.isLoading) {
-          return const ProfileShimmer();
+          return const Scaffold(body: ProfileShimmer());
+        }
+
+        if (state.getProfile.errorMessage != null &&
+            state.getProfile.data == null) {
+          return Scaffold(
+            body: RetryView(
+              buttonText: localization.retry,
+              onRetry: _retryGetProfile,
+            ),
+          );
         }
 
         return Stack(
@@ -289,32 +294,26 @@ class _ProfileViewState extends State<ProfileView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // PROFILE HEADER
                       ProfileHeader(
                         name: _nameController.text,
                         profileImage: _profileImage,
                         onPickImage: _pickProfileImage,
                       ),
-
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // PERSONAL INFORMATION
                             ProfileFormWidgets.buildSectionTitle(
                               context,
                               localization.personalInformation,
                               localization.managePersonalDetails,
                               Icons.person_outline_rounded,
                             ),
-
                             const SizedBox(height: 16),
-
                             ProfileFormWidgets.buildProfileCard(
                               context,
                               children: [
-                                // FULL NAME
                                 ProfileFormWidgets.buildTextField(
                                   context,
                                   label: localization.fullName,
@@ -325,14 +324,10 @@ class _ProfileViewState extends State<ProfileView> {
                                     if (value == null || value.trim().isEmpty) {
                                       return localization.pleaseEnterName;
                                     }
-
                                     return null;
                                   },
                                 ),
-
                                 ProfileFormWidgets.buildDivider(),
-
-                                // EMAIL
                                 ProfileFormWidgets.buildTextField(
                                   context,
                                   label: localization.emailAddress,
@@ -341,10 +336,7 @@ class _ProfileViewState extends State<ProfileView> {
                                   icon: Icons.email_outlined,
                                   readOnly: true,
                                 ),
-
                                 ProfileFormWidgets.buildDivider(),
-
-                                // PHONE NUMBER
                                 ProfileFormWidgets.buildTextField(
                                   context,
                                   label: localization.phoneNumber,
@@ -356,47 +348,35 @@ class _ProfileViewState extends State<ProfileView> {
                                 ),
                               ],
                             ),
-
                             const SizedBox(height: 24),
-
-                            // ACCOUNT SECURITY
                             ProfileFormWidgets.buildSectionTitle(
                               context,
                               localization.accountSecurity,
                               localization.manageAccountSecurity,
                               Icons.security_rounded,
                             ),
-
                             const SizedBox(height: 16),
-
                             ProfileFormWidgets.buildChangePasswordCard(
                               context,
                               onTap: () {
                                 context.push(AppRoutes.changePassword);
                               },
                             ),
-
                             const SizedBox(height: 20),
-
                             ProfileFormWidgets.buildSecurityHint(context),
                           ],
                         ),
                       ),
-
-                      // UPDATE BUTTON
                       ProfileFormWidgets.buildBottomButton(
                         isLoading: state.updateProfile.isLoading,
                         onPressed: _onUpdatePressed,
                       ),
-
                       const SizedBox(height: 20),
                     ],
                   ),
                 ),
               ),
             ),
-
-            // FULL SCREEN GET PROFILE LOADING OVERLAY
           ],
         );
       },

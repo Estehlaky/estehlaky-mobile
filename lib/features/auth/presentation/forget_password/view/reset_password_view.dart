@@ -1,4 +1,5 @@
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/core/constant/app_images.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
@@ -7,8 +8,6 @@ import 'package:estehlaky/core/utils/app_snack_bar.dart';
 import 'package:estehlaky/core/utils/custom_text_field.dart';
 import 'package:estehlaky/features/auth/presentation/forget_password/cubit/forget_password_state.dart';
 import 'package:estehlaky/features/auth/presentation/forget_password/cubit/forget_password_view_model.dart';
-// import 'package:estehlaky/features/auth/presentation/forget_password/view_model/forget_password_view_model.dart';
-// import 'package:estehlaky/features/auth/presentation/forget_password/view_model/forget_password_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,14 +31,17 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
 
   void _handleForgetPassword() {
     final localization = AppLocalizations.of(context);
+    final viewModel = context.read<ForgetPasswordViewModel>();
     final email = _emailController.text.trim();
+
+    if (viewModel.state.isLoading) return;
 
     if (email.isEmpty) {
       AppSnackBar.showInfo(context, message: localization.pleaseFillAllFields);
       return;
     }
 
-    context.read<ForgetPasswordViewModel>().checkEmail(email);
+    viewModel.checkEmail(email);
   }
 
   @override
@@ -56,7 +58,9 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
           previous.step != current.step ||
           previous.errorMessage != current.errorMessage,
       listener: (context, state) {
-        // Email exists: navigate to OTP screen.
+        if (state.isLoading) return;
+
+        // Successful email request: navigate to OTP screen.
         if (state.operation == ForgetPasswordOperation.checkEmail &&
             state.step == ForgetPasswordStep.otp &&
             state.email != null) {
@@ -66,14 +70,21 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
           return;
         }
 
-        // Email doesn't exist or API returns an error.
+        // Email request failed.
+        final errorCode = state.errorMessage;
+
         if (state.operation == ForgetPasswordOperation.checkEmail &&
-            state.errorMessage != null &&
-            state.errorMessage!.isNotEmpty) {
-          AppSnackBar.showError(context, message: state.errorMessage!);
+            errorCode != null &&
+            errorCode.isNotEmpty) {
+          AppSnackBar.showError(
+            context,
+            message: ApiErrorLocalizer.getMessage(localization, errorCode),
+          );
         }
       },
       builder: (context, state) {
+        final isLoading = state.isLoading;
+
         return Scaffold(
           appBar: AppBar(
             foregroundColor: colors.onPrimary,
@@ -146,28 +157,30 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
 
                           SizedBox(height: screenWidth < 600 ? 32 : 40),
 
-                          CustomTextField(
-                            controller: _emailController,
-                            hintText: localization.enterEmail,
-                            icon: Icons.email,
-                            keyboardType: TextInputType.emailAddress,
-                          ),
-
-                          SizedBox(height: screenWidth < 600 ? 24 : 32),
-
                           AbsorbPointer(
-                            absorbing: state.isLoading,
-                            child: AppGradientButton(
-                              text: localization.sendCode,
-                              onPressed: _handleForgetPassword,
-                              isLoading: state.isLoading,
+                            absorbing: isLoading,
+                            child: CustomTextField(
+                              controller: _emailController,
+                              hintText: localization.enterEmail,
+                              icon: Icons.email,
+                              keyboardType: TextInputType.emailAddress,
                             ),
                           ),
 
                           SizedBox(height: screenWidth < 600 ? 24 : 32),
 
+                          AppGradientButton(
+                            text: localization.sendCode,
+                            onPressed: isLoading ? null : _handleForgetPassword,
+                            isLoading: isLoading,
+                          ),
+
+                          SizedBox(height: screenWidth < 600 ? 24 : 32),
+
                           GestureDetector(
-                            onTap: () => context.go(AppRoutes.login),
+                            onTap: isLoading
+                                ? null
+                                : () => context.go(AppRoutes.login),
                             child: Text(
                               localization.backToLogin,
                               textAlign: TextAlign.center,

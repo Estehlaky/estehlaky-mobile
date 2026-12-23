@@ -148,20 +148,30 @@ void main() {
 
       await viewModel.checkEmail('user@example.com');
       await pumpVerifyOtpView(tester);
+
       await tester.pump(const Duration(seconds: 30));
+      await tester.pump();
 
       expect(find.text('Resend code (00:00)'), findsOneWidget);
+
       final resendButton = find.widgetWithText(
         TextButton,
         'Resend code (00:00)',
       );
+
       expect(tester.widget<TextButton>(resendButton).onPressed, isNotNull);
 
       await tester.tap(resendButton);
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('A new OTP has been sent.'), findsOneWidget);
+      expect(
+        find.text('A new verification code has been sent.'),
+        findsOneWidget,
+      );
+
       expect(viewModel.state.remainingSeconds, 30);
+
       verify(() => mockForgetPasswordUseCase.execute(email: 'user@example.com'))
           .called(2);
 

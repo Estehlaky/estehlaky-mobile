@@ -1,3 +1,4 @@
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/config/base_state/base_state.dart';
 import 'package:estehlaky/features/auth/domain/entities/2fa/two_factor_request_entity.dart';
@@ -22,6 +23,8 @@ class TwoFactorCubit extends Cubit<TwoFactorState> {
     required String twoFactorCode,
     required String challengeId,
   }) async {
+    if (state.verification.isLoading) return;
+
     emit(
       state.copyWith(verification: BaseState<LoginResponseEntity>.loading()),
     );
@@ -44,7 +47,7 @@ class TwoFactorCubit extends Cubit<TwoFactorState> {
             emit(
               state.copyWith(
                 verification: BaseState<LoginResponseEntity>.error(
-                  'Two-factor verification response is empty',
+                  ApiErrorCode.general.name,
                 ),
               ),
             );
@@ -72,7 +75,9 @@ class TwoFactorCubit extends Cubit<TwoFactorState> {
 
       emit(
         state.copyWith(
-          verification: BaseState<LoginResponseEntity>.error(e.toString()),
+          verification: BaseState<LoginResponseEntity>.error(
+            ApiErrorCode.general.name,
+          ),
         ),
       );
     }

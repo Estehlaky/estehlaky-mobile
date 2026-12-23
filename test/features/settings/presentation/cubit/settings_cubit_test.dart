@@ -1,17 +1,15 @@
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/config/session/session_service.dart';
-
 import 'package:estehlaky/features/settings/domain/entities/confirm_emails_entities/request_email_confirmation_entity.dart';
 import 'package:estehlaky/features/settings/domain/entities/confirm_emails_entities/verify_email_request_entity.dart';
 import 'package:estehlaky/features/settings/domain/entities/two_factor_enable_disable_entities/two_factor_action_entity.dart';
 import 'package:estehlaky/features/settings/domain/entities/two_factor_enable_disable_entities/two_factor_disable_request_entity.dart';
 import 'package:estehlaky/features/settings/domain/use_cases/logout_use_case.dart';
-
 import 'package:estehlaky/features/settings/domain/use_cases/request_email_confirmation_use_case.dart';
 import 'package:estehlaky/features/settings/domain/use_cases/verify_email_use_case.dart';
 import 'package:estehlaky/features/settings/domain/use_cases/enable_two_factor_use_case.dart';
 import 'package:estehlaky/features/settings/domain/use_cases/disable_two_factor_use_case.dart';
-
 import 'package:estehlaky/features/settings/presentation/cubit/settings_cubit.dart';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -119,11 +117,12 @@ void main() {
         await cubit.requestEmailConfirmation();
 
         expect(cubit.state.requestEmailConfirmation.data, emailResponse);
+        expect(cubit.state.requestEmailConfirmation.errorMessage, isNull);
 
         verify(mockRequestEmailConfirmation()).called(1);
       });
 
-      test('emits error when response data is null', () async {
+      test('emits general error when response data is null', () async {
         when(mockRequestEmailConfirmation()).thenAnswer(
           (_) async => SuccessResponse<RequestEmailConfirmationEntity>(null),
         );
@@ -132,8 +131,10 @@ void main() {
 
         expect(
           cubit.state.requestEmailConfirmation.errorMessage,
-          'No data received',
+          ApiErrorCode.general.name,
         );
+
+        expect(cubit.state.requestEmailConfirmation.data, isNull);
       });
 
       test('emits error when use case returns ErrorResponse', () async {
@@ -179,7 +180,7 @@ void main() {
 
         expect(
           cubit.state.requestEmailConfirmation.errorMessage,
-          contains('Network error'),
+          'Exception: Network error',
         );
       });
     });
@@ -205,17 +206,16 @@ void main() {
         expect(captured.otp, '123456');
       });
 
-      test('emits error when verification response is null', () async {
+      test('emits general error when verification response is null', () async {
         when(mockVerifyEmail(any)).thenAnswer(
           (_) async => SuccessResponse<RequestEmailConfirmationEntity>(null),
         );
 
         await cubit.verifyEmail('123456');
 
-        expect(
-          cubit.state.verifyEmail.errorMessage,
-          'No verification response received',
-        );
+        expect(cubit.state.verifyEmail.errorMessage, ApiErrorCode.general.name);
+
+        expect(cubit.state.verifyEmail.data, isNull);
       });
 
       test('emits error when verification response success is false', () async {
@@ -253,7 +253,7 @@ void main() {
 
         expect(
           cubit.state.verifyEmail.errorMessage,
-          contains('Verification failed'),
+          'Exception: Verification failed',
         );
       });
     });
@@ -261,63 +261,17 @@ void main() {
     // ================= CHECK EMAIL STATUS =================
 
     group('checkEmailVerificationStatus', () {
-      test('sets email status to false when request succeeds', () async {
-        when(mockRequestEmailConfirmation()).thenAnswer(
-          (_) async =>
-              SuccessResponse<RequestEmailConfirmationEntity>(emailResponse),
-        );
-
-        await cubit.checkEmailVerificationStatus();
-
-        expect(cubit.state.emailVerificationStatus.data, false);
-      });
-
-      test('sets email status to true when already confirmed', () async {
-        when(mockRequestEmailConfirmation()).thenAnswer(
-          (_) async => ErrorResponse<RequestEmailConfirmationEntity>(
-            'Email already confirmed',
-          ),
-        );
-
-        await cubit.checkEmailVerificationStatus();
-
-        expect(cubit.state.emailVerificationStatus.data, true);
-      });
-
-      test('sets email status to false for other API errors', () async {
-        when(mockRequestEmailConfirmation()).thenAnswer(
-          (_) async =>
-              ErrorResponse<RequestEmailConfirmationEntity>('Network error'),
-        );
-
-        await cubit.checkEmailVerificationStatus();
-
-        expect(cubit.state.emailVerificationStatus.data, false);
-      });
-
       test(
-        'sets email status to true for already confirmed exception',
+        'does not send a confirmation request to check email status',
         () async {
-          when(mockRequestEmailConfirmation())
-              .thenThrow(Exception('Email already confirmed'));
-
           await cubit.checkEmailVerificationStatus();
 
-          expect(cubit.state.emailVerificationStatus.data, true);
+          verifyNever(mockRequestEmailConfirmation());
+
+          expect(cubit.state.emailVerificationStatus.data, isNull);
+          expect(cubit.state.emailVerificationStatus.errorMessage, isNull);
         },
       );
-
-      test('sets error for unexpected exception', () async {
-        when(mockRequestEmailConfirmation())
-            .thenThrow(Exception('Unexpected error'));
-
-        await cubit.checkEmailVerificationStatus();
-
-        expect(
-          cubit.state.emailVerificationStatus.errorMessage,
-          contains('Unexpected error'),
-        );
-      });
     });
 
     // ================= LOAD TWO FACTOR STATUS =================
@@ -532,7 +486,7 @@ void main() {
 
         expect(
           cubit.state.disableTwoFactor.errorMessage,
-          contains('Network error'),
+          'Exception: Network error',
         );
       });
 

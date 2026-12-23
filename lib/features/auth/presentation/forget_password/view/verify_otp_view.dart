@@ -1,4 +1,5 @@
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/core/constant/app_images.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
@@ -23,16 +24,17 @@ class VerifyOtpView extends StatefulWidget {
 
 class _VerifyOtpViewState extends State<VerifyOtpView> {
   String _otpCode = '';
+
   void _verifyOtp() {
+    final localization = AppLocalizations.of(context);
+    final viewModel = context.read<ForgetPasswordViewModel>();
+
+    if (viewModel.state.isLoading) return;
+
     if (_otpCode.length != 6) {
-      AppSnackBar.showInfo(
-        context,
-        message: AppLocalizations.of(context).enterCompleteOtp,
-      );
+      AppSnackBar.showInfo(context, message: localization.enterCompleteOtp);
       return;
     }
-
-    final viewModel = context.read<ForgetPasswordViewModel>();
 
     viewModel.onOtpChanged(_otpCode);
 
@@ -47,17 +49,27 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
 
     return BlocConsumer<ForgetPasswordViewModel, ForgetPasswordState>(
       listenWhen: (previous, current) =>
-          previous.isLoading != current.isLoading &&
+          previous.isLoading &&
           !current.isLoading &&
           current.operation == ForgetPasswordOperation.resendOtp,
       listener: (context, state) {
-        if (state.errorMessage?.isNotEmpty ?? false) {
-          AppSnackBar.showError(context, message: state.errorMessage!);
+        final errorCode = state.errorMessage;
+
+        if (errorCode != null && errorCode.isNotEmpty) {
+          AppSnackBar.showError(
+            context,
+            message: ApiErrorLocalizer.getMessage(localization, errorCode),
+          );
         } else {
-          AppSnackBar.showInfo(context, message: 'A new OTP has been sent.');
+          AppSnackBar.showInfo(
+            context,
+            message: localization.otpResentSuccessfully,
+          );
         }
       },
       builder: (context, state) {
+        final isLoading = state.isLoading;
+
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.dark,
           child: Scaffold(
@@ -146,19 +158,22 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
 
                             SizedBox(height: sectionSpacing),
 
-                            OtpPin(
-                              onChanged: (otp) {
-                                _otpCode = otp;
-                              },
-                              onCompleted: (otp) {
-                                _otpCode = otp;
-                              },
+                            AbsorbPointer(
+                              absorbing: isLoading,
+                              child: OtpPin(
+                                onChanged: (otp) {
+                                  _otpCode = otp;
+                                },
+                                onCompleted: (otp) {
+                                  _otpCode = otp;
+                                },
+                              ),
                             ),
 
                             const SizedBox(height: 12),
 
                             TextButton(
-                              onPressed: state.canResend
+                              onPressed: state.canResend && !isLoading
                                   ? () {
                                       context
                                           .read<ForgetPasswordViewModel>()
@@ -175,7 +190,7 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
                                   locale: locale,
                                   fontSize: AppStyles.s14,
                                   fontWeight: AppStyles.bold,
-                                  color: state.canResend
+                                  color: state.canResend && !isLoading
                                       ? colors.primary
                                       : colors.onSurfaceVariant,
                                 ),
@@ -186,7 +201,8 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
 
                             AppGradientButton(
                               text: localization.verify,
-                              onPressed: _verifyOtp,
+                              onPressed: isLoading ? null : _verifyOtp,
+                              isLoading: isLoading,
                             ),
 
                             const SizedBox(height: 16),
@@ -194,7 +210,9 @@ class _VerifyOtpViewState extends State<VerifyOtpView> {
                             SizedBox(
                               width: double.infinity,
                               child: TextButton(
-                                onPressed: () => Navigator.pop(context),
+                                onPressed: isLoading
+                                    ? null
+                                    : () => context.pop(),
                                 style: TextButton.styleFrom(
                                   backgroundColor: colors.onPrimary,
                                   padding: const EdgeInsets.symmetric(

@@ -1,3 +1,4 @@
+import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
 import 'package:estehlaky/core/constant/app_images.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
@@ -37,6 +38,9 @@ class _CreateNewPasswordViewState extends State<CreateNewPasswordView> {
 
   void _handleResetPassword() {
     final localization = AppLocalizations.of(context);
+    final viewModel = context.read<ForgetPasswordViewModel>();
+
+    if (viewModel.state.isLoading) return;
 
     final password = _newPasswordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
@@ -45,12 +49,13 @@ class _CreateNewPasswordViewState extends State<CreateNewPasswordView> {
       AppSnackBar.showInfo(context, message: localization.pleaseFillAllFields);
       return;
     }
+
     if (password != confirmPassword) {
       AppSnackBar.showError(context, message: localization.passwordsDoNotMatch);
       return;
     }
 
-    context.read<ForgetPasswordViewModel>().resetPassword(
+    viewModel.resetPassword(
       password: password,
       confirmPassword: confirmPassword,
     );
@@ -112,7 +117,13 @@ class _CreateNewPasswordViewState extends State<CreateNewPasswordView> {
         if (state.resetPasswordSuccess) {
           _showPasswordResetSuccessDialog();
         } else if (state.errorMessage?.isNotEmpty ?? false) {
-          AppSnackBar.showError(context, message: state.errorMessage!);
+          AppSnackBar.showError(
+            context,
+            message: ApiErrorLocalizer.getMessage(
+              localization,
+              state.errorMessage,
+            ),
+          );
         }
       },
       builder: (context, state) {
@@ -188,20 +199,27 @@ class _CreateNewPasswordViewState extends State<CreateNewPasswordView> {
 
                           SizedBox(height: screenWidth < 600 ? 28 : 36),
 
-                          CustomTextField(
-                            controller: _newPasswordController,
-                            hintText: localization.newPassword,
-                            icon: Icons.lock,
-                            isPassword: _obscureNewPassword,
-                          ),
+                          AbsorbPointer(
+                            absorbing: state.isLoading,
+                            child: Column(
+                              children: [
+                                CustomTextField(
+                                  controller: _newPasswordController,
+                                  hintText: localization.newPassword,
+                                  icon: Icons.lock,
+                                  isPassword: _obscureNewPassword,
+                                ),
 
-                          const SizedBox(height: 16),
+                                const SizedBox(height: 16),
 
-                          CustomTextField(
-                            controller: _confirmPasswordController,
-                            hintText: localization.confirmPassword,
-                            icon: Icons.lock,
-                            isPassword: _obscureConfirmPassword,
+                                CustomTextField(
+                                  controller: _confirmPasswordController,
+                                  hintText: localization.confirmPassword,
+                                  icon: Icons.lock,
+                                  isPassword: _obscureConfirmPassword,
+                                ),
+                              ],
+                            ),
                           ),
 
                           SizedBox(height: screenWidth < 600 ? 28 : 36),

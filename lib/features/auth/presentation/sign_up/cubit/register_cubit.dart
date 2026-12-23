@@ -1,3 +1,4 @@
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:estehlaky/config/base_response/base_response.dart';
 import 'package:estehlaky/config/base_state/base_state.dart';
 import 'package:estehlaky/features/auth/domain/entities/register_entities/register_request_entity.dart';
@@ -41,7 +42,7 @@ class RegisterCubit extends Cubit<RegisterState> {
             emit(
               state.copyWith(
                 register: BaseState<RegisterResponseEntity>.error(
-                  'Register response is empty',
+                  ApiErrorCode.general.name,
                 ),
               ),
             );
@@ -66,7 +67,9 @@ class RegisterCubit extends Cubit<RegisterState> {
     } catch (e) {
       emit(
         state.copyWith(
-          register: BaseState<RegisterResponseEntity>.error(e.toString()),
+          register: BaseState<RegisterResponseEntity>.error(
+            ApiErrorCode.general.name,
+          ),
         ),
       );
     }

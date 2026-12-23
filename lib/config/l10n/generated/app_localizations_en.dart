@@ -535,11 +535,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changingPassword => 'Changing Password...';
 
   @override
-  String get passwordChangedSuccessfully => 'Password changed successfully';
+  String get passwordChangedSuccessfully =>
+      'Your password has been changed successfully.';
 
   @override
   String get logoutConfirmation => 'Are you sure you want to logout?';
 
   @override
   String get logout => 'Logout';
+
+  @override
+  String get apiGeneralError => 'Something went wrong. Please try again later.';
+
+  @override
+  String get apiConnectionTimeout =>
+      'Connection timed out. Please check your internet connection and try again.';
+
+  @override
+  String get apiNoConnection =>
+      'No internet connection. Please check your network and try again.';
+
+  @override
+  String get apiSecurityError =>
+      'A security error occurred. Please try again later.';
+
+  @override
+  String get apiRequestCancelled => 'The request was cancelled.';
+
+  @override
+  String get apiBadRequest =>
+      'Invalid information. Please check your details and try again.';
+
+  @override
+  String get apiUnauthorized =>
+      'Your session has expired or your credentials are invalid. Please log in again.';
+
+  @override
+  String get apiForbidden =>
+      'You don\'t have permission to perform this action.';
+
+  @override
+  String get apiNotFound => 'The requested resource could not be found.';
+
+  @override
+  String get apiConflict =>
+      'This request conflicts with existing information. Please check your details.';
+
+  @override
+  String get apiValidationError =>
+      'Please check your information and try again.';
+
+  @override
+  String get apiTooManyRequests =>
+      'Too many attempts. Please wait a moment before trying again.';
+
+  @override
+  String get apiServerError =>
+      'The server is temporarily unavailable. Please try again in a few moments.';
+
+  @override
+  String get otpResentSuccessfully => 'A new verification code has been sent.';
+
+  @override
+  String get user => 'User';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong. Please try again.';
+
+  @override
+  String get emailAlreadyVerified => 'Your email is already verified.';
+
+  @override
+  String get passwordChangeFailed =>
+      'Unable to change your password. Please check your current password and try again.';
+
+  @override
+  String get loginFailed =>
+      'Invalid email/phone number or password. Please try again.';
 }
