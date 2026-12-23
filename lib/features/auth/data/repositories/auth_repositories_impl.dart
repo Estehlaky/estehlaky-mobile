@@ -80,6 +80,8 @@ class AuthRepositoryImpl implements AuthRepositories {
 
   // ==================== REGISTER ====================
 
+  // ==================== REGISTER ====================
+
   @override
   Future<BaseResponse<RegisterResponseEntity>> register(
     RegisterRequestEntity params,
