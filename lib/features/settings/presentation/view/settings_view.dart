@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-//  settingsview
+//  settingsvieww
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
 
