@@ -1,0 +1,15 @@
+enum ApiErrorCode {
+  general,
+  connectionTimeout,
+  noConnection,
+  security,
+  requestCancelled,
+  badRequest,
+  unauthorized,
+  forbidden,
+  notFound,
+  conflict,
+  validation,
+  tooManyRequests,
+  serverError,
+}

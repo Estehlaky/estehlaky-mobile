@@ -38,6 +38,10 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
   // ==================== CHANGE PASSWORD ====================
 
   void _onChangePassword() {
+    final cubit = context.read<ProfileCubit>();
+
+    if (cubit.state.changePassword.isLoading) return;
+
     if (!_formKey.currentState!.validate()) return;
 
     FocusScope.of(context).unfocus();
@@ -47,29 +51,34 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       newPassword: _newPasswordController.text,
     );
 
-    context.read<ProfileCubit>().changePassword(request);
+    cubit.changePassword(request);
   }
 
   // ==================== HANDLE RESPONSE ====================
 
   void _handleChangePassword(ProfileState state) {
     final result = state.changePassword;
+    final localization = AppLocalizations.of(context);
+    final cubit = context.read<ProfileCubit>();
 
     if (result.data != null) {
       AppSnackBar.showSuccess(
         context,
-        message: AppLocalizations.of(context).passwordChangedSuccessfully,
+        message: localization.passwordChangedSuccessfully,
       );
 
       _currentPasswordController.clear();
       _newPasswordController.clear();
       _confirmPasswordController.clear();
 
-      context.read<ProfileCubit>().resetChangePasswordState();
+      cubit.resetChangePasswordState();
     } else if (result.errorMessage != null) {
-      AppSnackBar.showError(context, message: result.errorMessage!);
+      AppSnackBar.showError(
+        context,
+        message: localization.passwordChangeFailed,
+      );
 
-      context.read<ProfileCubit>().resetChangePasswordState();
+      cubit.resetChangePasswordState();
     }
   }
 
@@ -289,7 +298,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                                         ? localization.changingPassword
                                         : localization.changePassword,
                                     onPressed: state.changePassword.isLoading
-                                        ? () {}
+                                        ? null
                                         : _onChangePassword,
                                   );
                                 },

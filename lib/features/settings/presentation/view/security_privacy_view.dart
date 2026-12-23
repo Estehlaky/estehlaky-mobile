@@ -1,16 +1,21 @@
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:estehlaky/config/di/di.dart';
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/config/session/session_service.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:estehlaky/core/ui/theme_cubit.dart';
 import 'package:estehlaky/core/utils/app_snack_bar.dart';
+import 'package:estehlaky/core/utils/retry_view.dart';
 import 'package:estehlaky/features/auth/data/models/login_model/login_user_model.dart';
 import 'package:estehlaky/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:estehlaky/features/settings/presentation/cubit/settings_state.dart';
 import 'package:estehlaky/features/settings/presentation/view/widgets/confirm_email_card.dart';
 import 'package:estehlaky/features/settings/presentation/view/widgets/disable_two_factor_view.dart';
+import 'package:estehlaky/features/settings/presentation/view/widgets/email_dialog.dart';
 import 'package:estehlaky/features/settings/presentation/view/widgets/security_header.dart';
+import 'package:estehlaky/features/settings/presentation/view/widgets/shimmer/security_privacy_shimmer.dart';
 import 'package:estehlaky/features/settings/presentation/view/widgets/switcher_preview_view.dart';
 import 'package:estehlaky/shared/theme_settings/language_cubit.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +33,8 @@ class _SecurityPrivacyViewState extends State<SecurityPrivacyView> {
   static const Color _primaryDarkBlue = Color(0xFF063783);
 
   LoginUserModel? user;
-
+  bool _isLoadingUser = true;
+  bool _hasUserLoadError = false;
   @override
   void initState() {
     super.initState();
@@ -38,24 +44,125 @@ class _SecurityPrivacyViewState extends State<SecurityPrivacyView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      context.read<SettingsCubit>().checkEmailVerificationStatus();
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      context.read<SettingsCubit>().checkEmailVerificationStatus();
       context.read<SettingsCubit>().loadTwoFactorStatus();
     });
   }
 
-  Future<void> _loadUserData() async {
-    final userData = await getIt<SessionService>().getUserData();
+  Future<void> _loadUserData({bool requestEmail = true}) async {
+    try {
+      final userData = await getIt<SessionService>().getUserData();
+
+      if (!mounted) return;
+
+      setState(() {
+        user = userData;
+        _isLoadingUser = false;
+        _hasUserLoadError = false;
+      });
+
+      if (requestEmail &&
+          userData?.email != null &&
+          userData!.email!.trim().isNotEmpty) {
+        await _requestEmailOnOpen();
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Failed to load user data: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) return;
+
+      setState(() {
+        _isLoadingUser = false;
+        _hasUserLoadError = true;
+      });
+    }
+  }
+
+  Future<void> _requestEmailOnOpen() async {
+    final cubit = context.read<SettingsCubit>();
+    final localization = AppLocalizations.of(context);
+
+    if (cubit.state.requestEmailConfirmation.isLoading ||
+        cubit.state.verifyEmail.isLoading) {
+      return;
+    }
+
+    // Don't request again if the email is already verified.
+    if (cubit.state.emailVerificationStatus.data == true) {
+      return;
+    }
+
+    await cubit.requestEmailConfirmation();
 
     if (!mounted) return;
 
-    setState(() {
-      user = userData;
-    });
+    final currentState = cubit.state;
+
+    // Backend returned Auth.EmailAlreadyConfirmed.
+    if (currentState.emailVerificationStatus.data == true) {
+      return;
+    }
+
+    final requestState = currentState.requestEmailConfirmation;
+    final response = requestState.data;
+
+    if (requestState.errorMessage != null) {
+      AppSnackBar.showError(
+        context,
+        message: ApiErrorLocalizer.getMessage(
+          localization,
+          requestState.errorMessage,
+        ),
+      );
+      return;
+    }
+
+    if (response == null || !response.success) {
+      AppSnackBar.showError(
+        context,
+        message: response?.message ?? localization.failedToSendVerificationCode,
+      );
+      return;
+    }
+
+    final otp = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const EmailOtpDialog(),
+    );
+
+    if (!mounted || otp == null || otp.trim().isEmpty) {
+      return;
+    }
+
+    await cubit.verifyEmail(otp.trim());
+
+    if (!mounted) return;
+
+    final verifyState = cubit.state.verifyEmail;
+    final verifyResponse = verifyState.data;
+
+    if (cubit.state.emailVerificationStatus.data == true &&
+        verifyResponse?.success == true) {
+      AppSnackBar.showSuccess(context, message: verifyResponse!.message);
+      return;
+    }
+
+    if (verifyState.errorMessage != null) {
+      AppSnackBar.showError(
+        context,
+        message: ApiErrorLocalizer.getMessage(
+          localization,
+          verifyState.errorMessage,
+        ),
+      );
+      return;
+    }
+
+    AppSnackBar.showError(
+      context,
+      message: verifyResponse?.message ?? localization.emailVerificationFailed,
+    );
   }
 
   Future<void> _showDisableTwoFactorDialog() async {
@@ -83,34 +190,85 @@ class _SecurityPrivacyViewState extends State<SecurityPrivacyView> {
     context.push(AppRoutes.devices);
   }
 
+  Future<void> _retryLoading() async {
+    setState(() {
+      _hasUserLoadError = false;
+      _isLoadingUser = true;
+    });
+
+    await _loadUserData(requestEmail: false);
+
+    if (!mounted) return;
+
+    final cubit = context.read<SettingsCubit>();
+
+    await Future.wait([
+      cubit.checkEmailVerificationStatus(),
+      cubit.loadTwoFactorStatus(),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            SecurityHeader(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-              child: Column(
-                children: [
-                  ConfirmEmailCard(email: user?.email ?? ''),
-                  const SizedBox(height: 16),
-                  _buildTwoFactorCard(),
-                  const SizedBox(height: 16),
-                  _buildDevicesCard(),
-                  const SizedBox(height: 16),
-                  _buildThemeCard(),
-                  const SizedBox(height: 16),
-                  _buildLanguageCard(),
-                  const SizedBox(height: 18),
-                  _buildPrivacyFooterBanner(),
-                ],
-              ),
+    final localization = AppLocalizations.of(context);
+
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, state) {
+        final isInitialLoading =
+            _isLoadingUser ||
+            state.emailVerificationStatus.isLoading ||
+            state.requestEmailConfirmation.isLoading ||
+            state.verifyEmail.isLoading ||
+            state.twoFactorStatus.isLoading;
+
+        final errorMessage = _hasUserLoadError
+            ? ApiErrorCode.general.name
+            : state.emailVerificationStatus.errorMessage ??
+                  state.requestEmailConfirmation.errorMessage ??
+                  state.verifyEmail.errorMessage ??
+                  state.twoFactorStatus.errorMessage;
+
+        if (isInitialLoading) {
+          return const Scaffold(body: SecurityPrivacyShimmer());
+        }
+
+        if (errorMessage != null) {
+          return Scaffold(
+            body: RetryView(
+              buttonText: localization.retry,
+              onRetry: _retryLoading,
             ),
-          ],
-        ),
-      ),
+          );
+        }
+
+        return Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                SecurityHeader(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                  child: Column(
+                    children: [
+                      ConfirmEmailCard(email: user?.email ?? ''),
+                      const SizedBox(height: 16),
+                      _buildTwoFactorCard(),
+                      const SizedBox(height: 16),
+                      _buildDevicesCard(),
+                      const SizedBox(height: 16),
+                      _buildThemeCard(),
+                      const SizedBox(height: 16),
+                      _buildLanguageCard(),
+                      const SizedBox(height: 18),
+                      _buildPrivacyFooterBanner(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -161,7 +319,6 @@ class _SecurityPrivacyViewState extends State<SecurityPrivacyView> {
             state.enableTwoFactor.isLoading ||
             state.disableTwoFactor.isLoading;
 
-        // Cubit is the single source of truth.
         final isEnabled = state.twoFactorStatus.data ?? false;
 
         return SectionCard(

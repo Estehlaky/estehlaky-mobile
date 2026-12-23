@@ -1,4 +1,5 @@
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
 import 'package:estehlaky/core/utils/app_gradient_button.dart';
@@ -46,14 +47,29 @@ class _SignUpViewState extends State<SignUpView> {
 
     return BlocConsumer<RegisterCubit, RegisterState>(
       listenWhen: (previous, current) => previous.register != current.register,
+
       listener: (context, state) {
+        if (state.register.isLoading) return;
+
+        // Handle registration errors
+        final errorCode = state.register.errorMessage;
+
+        if (errorCode != null && errorCode.isNotEmpty) {
+          final message = ApiErrorLocalizer.getMessage(localization, errorCode);
+
+          AppSnackBar.showError(context, message: message);
+          return;
+        }
+
+        // Handle successful registration
         if (state.register.data != null) {
           context.go(AppRoutes.registrationSuccess);
-        } else if (state.register.errorMessage?.isNotEmpty ?? false) {
-          AppSnackBar.showError(context, message: state.register.errorMessage!);
         }
       },
+
       builder: (context, state) {
+        final isLoading = state.register.isLoading;
+
         return Scaffold(
           appBar: AppBar(
             foregroundColor: colors.onPrimary,
@@ -118,63 +134,78 @@ class _SignUpViewState extends State<SignUpView> {
                           const SizedBox(height: 32),
 
                           // Full Name
-                          CustomTextField(
-                            controller: _fullNameController,
-                            hintText: localization.fullName,
-                            icon: Icons.person,
+                          AbsorbPointer(
+                            absorbing: isLoading,
+                            child: CustomTextField(
+                              controller: _fullNameController,
+                              hintText: localization.fullName,
+                              icon: Icons.person,
+                            ),
                           ),
 
                           const SizedBox(height: 16),
 
                           // Email
-                          CustomTextField(
-                            controller: _emailController,
-                            hintText: localization.enterEmail,
-                            icon: Icons.email,
-                            keyboardType: TextInputType.emailAddress,
+                          AbsorbPointer(
+                            absorbing: isLoading,
+                            child: CustomTextField(
+                              controller: _emailController,
+                              hintText: localization.enterEmail,
+                              icon: Icons.email,
+                              keyboardType: TextInputType.emailAddress,
+                            ),
                           ),
 
                           const SizedBox(height: 16),
 
                           // Phone Number
-                          CustomTextField(
-                            controller: _phoneController,
-                            hintText: localization.phoneNumber,
-                            icon: Icons.phone,
-                            keyboardType: TextInputType.phone,
+                          AbsorbPointer(
+                            absorbing: isLoading,
+                            child: CustomTextField(
+                              controller: _phoneController,
+                              hintText: localization.phoneNumber,
+                              icon: Icons.phone,
+                              keyboardType: TextInputType.phone,
+                            ),
                           ),
 
                           const SizedBox(height: 16),
 
                           // Password
-                          CustomTextField(
-                            controller: _passwordController,
-                            hintText: localization.password,
-                            icon: Icons.lock,
-                            isPassword: true,
+                          AbsorbPointer(
+                            absorbing: isLoading,
+                            child: CustomTextField(
+                              controller: _passwordController,
+                              hintText: localization.password,
+                              icon: Icons.lock,
+                              isPassword: true,
+                            ),
                           ),
 
                           const SizedBox(height: 16),
 
                           // Confirm Password
-                          CustomTextField(
-                            controller: _confirmPasswordController,
-                            hintText: localization.confirmPassword,
-                            icon: Icons.lock,
-                            isPassword: true,
+                          AbsorbPointer(
+                            absorbing: isLoading,
+                            child: CustomTextField(
+                              controller: _confirmPasswordController,
+                              hintText: localization.confirmPassword,
+                              icon: Icons.lock,
+                              isPassword: true,
+                            ),
                           ),
 
                           const SizedBox(height: 28),
 
                           // Register Button
                           AbsorbPointer(
-                            absorbing: state.register.isLoading,
+                            absorbing: isLoading,
                             child: AppGradientButton(
-                              text: state.register.isLoading
+                              text: isLoading
                                   ? localization.creatingAccount
                                   : localization.createAccount,
                               onPressed: _handleSignUp,
-                              isLoading: state.register.isLoading,
+                              isLoading: isLoading,
                             ),
                           ),
 
@@ -219,6 +250,11 @@ class _SignUpViewState extends State<SignUpView> {
   void _handleSignUp() {
     final localization = AppLocalizations.of(context);
 
+    // Prevent duplicate registration requests
+    if (context.read<RegisterCubit>().state.register.isLoading) {
+      return;
+    }
+
     final fullName = _fullNameController.text.trim();
     final email = _emailController.text.trim();
     final phone = _phoneController.text.trim();
@@ -241,7 +277,7 @@ class _SignUpViewState extends State<SignUpView> {
       return;
     }
 
-    // Call Register Cubit
+    // Register
     context.read<RegisterCubit>().register(
       email: email,
       password: password,

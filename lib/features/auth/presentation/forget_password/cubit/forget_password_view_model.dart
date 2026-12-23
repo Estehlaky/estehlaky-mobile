@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:estehlaky/config/api_error_handler/api_error_code.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -22,6 +23,8 @@ class ForgetPasswordViewModel extends Cubit<ForgetPasswordState> {
 
   // Step 1: Check Email
   Future<void> checkEmail(String email) async {
+    if (state.isLoading) return;
+
     emit(
       state.copyWith(
         isLoading: true,
@@ -30,32 +33,47 @@ class ForgetPasswordViewModel extends Cubit<ForgetPasswordState> {
       ),
     );
 
-    final result = await _forgetPasswordUseCase.execute(email: email);
+    try {
+      final result = await _forgetPasswordUseCase.execute(email: email);
 
-    if (isClosed) return;
+      if (isClosed) return;
 
-    if (result is SuccessResponse) {
+      if (result is SuccessResponse) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            step: ForgetPasswordStep.otp,
+            operation: ForgetPasswordOperation.checkEmail,
+            email: email,
+            otp: '',
+            remainingSeconds: 30,
+            clearErrorMessage: true,
+          ),
+        );
+
+        startOtpTimer();
+      } else if (result is ErrorResponse) {
+        emit(
+          state.copyWith(isLoading: false, errorMessage: result.errorMessage),
+        );
+      }
+    } catch (e) {
+      if (isClosed) return;
+
       emit(
         state.copyWith(
           isLoading: false,
-          step: ForgetPasswordStep.otp,
-          operation: ForgetPasswordOperation.checkEmail,
-          email: email,
-          otp: '',
-          remainingSeconds: 30,
-          clearErrorMessage: true,
+          errorMessage: ApiErrorCode.general.name,
         ),
       );
-
-      startOtpTimer();
-    } else if (result is ErrorResponse) {
-      emit(state.copyWith(isLoading: false, errorMessage: result.errorMessage));
     }
   }
 
   // Step 2: Resend OTP
   Future<void> resendOtp() async {
-    if (state.email == null || !state.canResend) return;
+    if (state.isLoading || state.email == null || !state.canResend) {
+      return;
+    }
 
     emit(
       state.copyWith(
@@ -65,23 +83,36 @@ class ForgetPasswordViewModel extends Cubit<ForgetPasswordState> {
       ),
     );
 
-    final result = await _forgetPasswordUseCase.execute(email: state.email!);
+    try {
+      final result = await _forgetPasswordUseCase.execute(email: state.email!);
 
-    if (isClosed) return;
+      if (isClosed) return;
 
-    if (result is SuccessResponse) {
+      if (result is SuccessResponse) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            remainingSeconds: 30,
+            otp: '',
+            clearErrorMessage: true,
+          ),
+        );
+
+        startOtpTimer();
+      } else if (result is ErrorResponse) {
+        emit(
+          state.copyWith(isLoading: false, errorMessage: result.errorMessage),
+        );
+      }
+    } catch (e) {
+      if (isClosed) return;
+
       emit(
         state.copyWith(
           isLoading: false,
-          remainingSeconds: 30,
-          otp: '',
-          clearErrorMessage: true,
+          errorMessage: ApiErrorCode.general.name,
         ),
       );
-
-      startOtpTimer();
-    } else if (result is ErrorResponse) {
-      emit(state.copyWith(isLoading: false, errorMessage: result.errorMessage));
     }
   }
 
@@ -96,23 +127,18 @@ class ForgetPasswordViewModel extends Cubit<ForgetPasswordState> {
     required String password,
     required String confirmPassword,
   }) async {
-    if (state.email == null) {
-      emit(state.copyWith(errorMessage: 'Email is missing. Please try again.'));
+    if (state.isLoading) return;
+
+    if (state.email == null || state.email!.isEmpty) {
+      emit(state.copyWith(errorMessage: ApiErrorCode.validation.name));
       return;
     }
 
-    if (state.otp.isEmpty) {
-      emit(state.copyWith(errorMessage: 'Please enter the OTP.'));
-      return;
-    }
-
-    if (password.isEmpty || confirmPassword.isEmpty) {
-      emit(state.copyWith(errorMessage: 'Please fill in all password fields.'));
-      return;
-    }
-
-    if (password != confirmPassword) {
-      emit(state.copyWith(errorMessage: 'Passwords do not match.'));
+    if (state.otp.isEmpty ||
+        password.isEmpty ||
+        confirmPassword.isEmpty ||
+        password != confirmPassword) {
+      emit(state.copyWith(errorMessage: ApiErrorCode.validation.name));
       return;
     }
 
@@ -125,33 +151,46 @@ class ForgetPasswordViewModel extends Cubit<ForgetPasswordState> {
       ),
     );
 
-    final result = await _resetPasswordUseCase.execute(
-      email: state.email!,
-      phone: null,
-      otp: state.otp,
-      newPassword: password,
-    );
-
-    if (isClosed) return;
-
-    if (result is SuccessResponse) {
-      _timer?.cancel();
-
-      emit(
-        state.copyWith(
-          isLoading: false,
-          operation: ForgetPasswordOperation.resetPassword,
-          resetPasswordSuccess: true,
-          clearErrorMessage: true,
-        ),
+    try {
+      final result = await _resetPasswordUseCase.execute(
+        email: state.email!,
+        phone: null,
+        otp: state.otp,
+        newPassword: password,
       );
-    } else if (result is ErrorResponse) {
+
+      if (isClosed) return;
+
+      if (result is SuccessResponse) {
+        _timer?.cancel();
+
+        emit(
+          state.copyWith(
+            isLoading: false,
+            operation: ForgetPasswordOperation.resetPassword,
+            resetPasswordSuccess: true,
+            clearErrorMessage: true,
+          ),
+        );
+      } else if (result is ErrorResponse) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            operation: ForgetPasswordOperation.resetPassword,
+            resetPasswordSuccess: false,
+            errorMessage: result.errorMessage,
+          ),
+        );
+      }
+    } catch (e) {
+      if (isClosed) return;
+
       emit(
         state.copyWith(
           isLoading: false,
           operation: ForgetPasswordOperation.resetPassword,
           resetPasswordSuccess: false,
-          errorMessage: result.errorMessage,
+          errorMessage: ApiErrorCode.general.name,
         ),
       );
     }
@@ -160,6 +199,8 @@ class ForgetPasswordViewModel extends Cubit<ForgetPasswordState> {
   // OTP Timer
   void startOtpTimer() {
     _timer?.cancel();
+
+    if (isClosed) return;
 
     emit(state.copyWith(remainingSeconds: 30));
 

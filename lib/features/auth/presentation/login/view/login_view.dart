@@ -1,4 +1,5 @@
 import 'package:estehlaky/config/l10n/generated/app_localizations.dart';
+import 'package:estehlaky/config/l10n/api_error_localizer.dart';
 import 'package:estehlaky/core/constant/app_images.dart';
 import 'package:estehlaky/core/constant/app_router.dart';
 import 'package:estehlaky/core/constant/app_styles.dart';
@@ -45,11 +46,6 @@ class _LoginViewState extends State<LoginView> {
         context,
         message: AppLocalizations.of(context).enterEmailPhonePassword,
       );
-      AppSnackBar.showInfo(
-        context,
-        message: AppLocalizations.of(context).enterEmailPhonePassword,
-      );
-
       return;
     }
 
@@ -77,31 +73,35 @@ class _LoginViewState extends State<LoginView> {
       listener: (context, state) {
         if (state.login.isLoading) return;
 
-        final errorMessage = state.login.errorMessage;
-
-        if (errorMessage != null) {
-          AppSnackBar.showError(context, message: errorMessage);
+        // Handle API errors with your own message.
+        if (state.login.errorMessage != null) {
+          AppSnackBar.showError(context, message: localization.loginFailed);
           return;
         }
 
+        // Handle successful login.
         final response = state.login.data;
 
-        if (response == null || !response.success) return;
+        if (response == null || !response.success) {
+          AppSnackBar.showError(context, message: localization.loginFailed);
+          return;
+        }
 
         final loginData = response.data;
 
         if (loginData == null) {
-          AppSnackBar.showError(context, message: response.message);
+          AppSnackBar.showError(context, message: localization.loginFailed);
           return;
         }
 
+        // Handle two-factor authentication.
         if (loginData.twoFactorRequired) {
           final challengeId = loginData.challengeId;
 
           if (challengeId == null || challengeId.trim().isEmpty) {
             AppSnackBar.showError(
               context,
-              message: 'Verification challenge is missing. Please login again.',
+              message: localization.somethingWentWrong,
             );
             return;
           }
@@ -121,8 +121,10 @@ class _LoginViewState extends State<LoginView> {
           return;
         }
 
+        // Navigate to home.
         context.go(AppRoutes.home);
       },
+
       builder: (context, state) {
         final isLoading = state.login.isLoading;
 
@@ -137,6 +139,7 @@ class _LoginViewState extends State<LoginView> {
                   painter: TopLeftWavePainter(),
                 ),
               ),
+
               LayoutBuilder(
                 builder: (context, constraints) {
                   final screenWidth = constraints.maxWidth;
@@ -152,16 +155,16 @@ class _LoginViewState extends State<LoginView> {
                       : screenWidth - (horizontalPadding * 2);
 
                   final logoSize = screenWidth < 360
-                      ? 90.0
+                      ? 100.0
                       : screenWidth < 600
-                      ? 105.0
-                      : 120.0;
+                      ? 145.0
+                      : 155.0;
 
                   final topSpacing = screenWidth < 360
-                      ? 24.0
+                      ? 20.0
                       : screenWidth < 600
-                      ? 32.0
-                      : 48.0;
+                      ? 25.0
+                      : 40.0;
 
                   return SingleChildScrollView(
                     keyboardDismissBehavior:
@@ -177,15 +180,18 @@ class _LoginViewState extends State<LoginView> {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             SizedBox(height: topSpacing),
+
                             SizedBox(
                               width: logoSize,
                               height: logoSize,
                               child: Image.asset(
-                                AppImages.estehlakyLogo,
+                                AppImages.estehlakyImage,
                                 fit: BoxFit.contain,
                               ),
                             ),
-                            SizedBox(height: screenWidth < 600 ? 10 : 14),
+
+                            SizedBox(height: screenWidth < 600 ? 5 : 10),
+
                             Text(
                               localization.appName,
                               textAlign: TextAlign.center,
@@ -200,7 +206,9 @@ class _LoginViewState extends State<LoginView> {
                                 color: colors.onSurface,
                               ),
                             ),
+
                             const SizedBox(height: 6),
+
                             Text(
                               localization.electricityUnderstood,
                               textAlign: TextAlign.center,
@@ -215,7 +223,9 @@ class _LoginViewState extends State<LoginView> {
                                 color: colors.onSurfaceVariant,
                               ),
                             ),
+
                             SizedBox(height: screenWidth < 600 ? 24 : 32),
+
                             Text(
                               localization.welcomeBack,
                               textAlign: TextAlign.center,
@@ -230,26 +240,31 @@ class _LoginViewState extends State<LoginView> {
                                 color: colors.onSurface,
                               ),
                             ),
+
                             SizedBox(height: screenWidth < 600 ? 20 : 26),
+
                             CustomTextField(
                               controller: _identifierController,
                               hintText: localization.emailOrPhone,
                               icon: Icons.person_outline,
                               keyboardType: TextInputType.text,
                             ),
+
                             const SizedBox(height: 16),
+
                             CustomTextField(
                               controller: _passwordController,
                               hintText: localization.password,
                               icon: Icons.lock,
                               isPassword: true,
                             ),
+
                             const SizedBox(height: 12),
+
                             Align(
                               alignment: AlignmentDirectional.center,
                               child: TextButton(
                                 onPressed: () {
-                                  context.push(AppRoutes.resetPassword);
                                   context.push(AppRoutes.resetPassword);
                                 },
                                 style: TextButton.styleFrom(
@@ -269,7 +284,9 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ),
                             ),
+
                             const SizedBox(height: 12),
+
                             AbsorbPointer(
                               absorbing: isLoading,
                               child: AppGradientButton(
@@ -278,7 +295,9 @@ class _LoginViewState extends State<LoginView> {
                                 isLoading: isLoading,
                               ),
                             ),
+
                             SizedBox(height: screenWidth < 600 ? 20 : 26),
+
                             Row(
                               children: [
                                 Expanded(
@@ -289,6 +308,7 @@ class _LoginViewState extends State<LoginView> {
                                     thickness: 1,
                                   ),
                                 ),
+
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
@@ -303,6 +323,7 @@ class _LoginViewState extends State<LoginView> {
                                     ),
                                   ),
                                 ),
+
                                 Expanded(
                                   child: Divider(
                                     color: colors.outlineVariant.withValues(
@@ -313,7 +334,9 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ],
                             ),
+
                             const SizedBox(height: 20),
+
                             GestureDetector(
                               onTap: () {},
                               child: Container(
@@ -336,7 +359,9 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ),
                             ),
+
                             SizedBox(height: screenWidth < 600 ? 22 : 28),
+
                             GestureDetector(
                               onTap: () {
                                 context.push(AppRoutes.signUp);
@@ -365,6 +390,7 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ),
                             ),
+
                             const SizedBox(height: 20),
                           ],
                         ),
@@ -373,6 +399,7 @@ class _LoginViewState extends State<LoginView> {
                   );
                 },
               ),
+
               Positioned(
                 top: 35,
                 right: 20,

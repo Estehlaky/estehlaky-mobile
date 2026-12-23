@@ -541,11 +541,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changingPassword => 'جارٍ تغيير كلمة المرور...';
 
   @override
-  String get passwordChangedSuccessfully => 'تم تغيير كلمة المرور بنجاح';
+  String get passwordChangedSuccessfully => 'تم تغيير كلمة المرور بنجاح.';
 
   @override
   String get logoutConfirmation => 'هل أنت متأكد أنك تريد تسجيل الخروج؟';
 
   @override
   String get logout => 'تسجيل الخروج';
+
+  @override
+  String get apiGeneralError => 'حدث خطأ ما. يرجى المحاولة مرة أخرى لاحقًا.';
+
+  @override
+  String get apiConnectionTimeout =>
+      'انتهت مهلة الاتصال. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get apiNoConnection =>
+      'لا يوجد اتصال بالإنترنت. تحقق من الشبكة وحاول مرة أخرى.';
+
+  @override
+  String get apiSecurityError => 'حدث خطأ أمني. يرجى المحاولة مرة أخرى لاحقًا.';
+
+  @override
+  String get apiRequestCancelled => 'تم إلغاء الطلب.';
+
+  @override
+  String get apiBadRequest =>
+      'البيانات المدخلة غير صحيحة. يرجى مراجعة البيانات والمحاولة مرة أخرى.';
+
+  @override
+  String get apiUnauthorized =>
+      '  بيانات تسجيل الدخول غير صحيحةأوانتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get apiForbidden => 'ليس لديك صلاحية لتنفيذ هذا الإجراء.';
+
+  @override
+  String get apiNotFound => 'لم يتم العثور على العنصر المطلوب.';
+
+  @override
+  String get apiConflict =>
+      'يتعارض هذا الطلب مع بيانات موجودة. يرجى مراجعة البيانات.';
+
+  @override
+  String get apiValidationError =>
+      'يرجى مراجعة البيانات المدخلة والمحاولة مرة أخرى.';
+
+  @override
+  String get apiTooManyRequests =>
+      'لقد تجاوزت عدد المحاولات المسموح به. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.';
+
+  @override
+  String get apiServerError =>
+      'الخادم غير متاح مؤقتًا. يرجى المحاولة مرة أخرى بعد قليل.';
+
+  @override
+  String get otpResentSuccessfully => 'تم إرسال رمز تحقق جديد.';
+
+  @override
+  String get user => 'مستخدم';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get somethingWentWrong => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get emailAlreadyVerified => 'تم تأكيد بريدك الإلكتروني بالفعل.';
+
+  @override
+  String get passwordChangeFailed =>
+      'تعذر تغيير كلمة المرور. يرجى التأكد من كلمة المرور الحالية والمحاولة مرة أخرى.';
+
+  @override
+  String get loginFailed =>
+      'البريد الإلكتروني أو رقم الهاتف أو كلمة المرور غير صحيحة. حاول مرة أخرى.';
 }

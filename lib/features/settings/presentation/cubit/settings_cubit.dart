@@ -6,8 +6,8 @@ import 'package:estehlaky/features/settings/domain/entities/confirm_emails_entit
 import 'package:estehlaky/features/settings/domain/entities/confirm_emails_entities/verify_email_request_entity.dart';
 import 'package:estehlaky/features/settings/domain/entities/two_factor_enable_disable_entities/two_factor_action_entity.dart';
 import 'package:estehlaky/features/settings/domain/entities/two_factor_enable_disable_entities/two_factor_disable_request_entity.dart';
-import 'package:estehlaky/features/settings/domain/use_cases/logout_use_case.dart';
 
+import 'package:estehlaky/features/settings/domain/use_cases/logout_use_case.dart';
 import 'package:estehlaky/features/settings/domain/use_cases/request_email_confirmation_use_case.dart';
 import 'package:estehlaky/features/settings/domain/use_cases/verify_email_use_case.dart';
 import 'package:estehlaky/features/settings/domain/use_cases/enable_two_factor_use_case.dart';
@@ -26,6 +26,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   final DisableTwoFactorUseCase _disableTwoFactorUseCase;
   final SessionService _sessionService;
   final LogoutUseCase _logoutUseCase;
+
   SettingsCubit(
     this._requestEmailConfirmationUseCase,
     this._verifyEmailUseCase,
@@ -38,10 +39,14 @@ class SettingsCubit extends Cubit<SettingsState> {
   // ==================== EMAIL CONFIRMATION ====================
 
   Future<void> requestEmailConfirmation() async {
+    if (state.requestEmailConfirmation.isLoading) return;
+
     emit(state.copyWith(requestEmailConfirmation: BaseState.loading()));
 
     try {
       final result = await _requestEmailConfirmationUseCase();
+
+      if (isClosed) return;
 
       switch (result) {
         case SuccessResponse<RequestEmailConfirmationEntity>():
@@ -51,7 +56,7 @@ class SettingsCubit extends Cubit<SettingsState> {
             state.copyWith(
               requestEmailConfirmation: data != null
                   ? BaseState.success(data)
-                  : BaseState.error('No data received'),
+                  : BaseState.error('general'),
             ),
           );
 
@@ -75,7 +80,12 @@ class SettingsCubit extends Cubit<SettingsState> {
             ),
           );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('Request email confirmation failed: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (isClosed) return;
+
       final errorMessage = e.toString();
 
       if (_isEmailAlreadyConfirmed(errorMessage)) {
@@ -96,6 +106,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> verifyEmail(String otp) async {
+    if (state.verifyEmail.isLoading) return;
+
     emit(state.copyWith(verifyEmail: BaseState.loading()));
 
     try {
@@ -103,18 +115,14 @@ class SettingsCubit extends Cubit<SettingsState> {
         VerifyEmailRequestEntity(otp: otp),
       );
 
+      if (isClosed) return;
+
       switch (result) {
         case SuccessResponse<RequestEmailConfirmationEntity>():
           final data = result.data;
 
           if (data == null) {
-            emit(
-              state.copyWith(
-                verifyEmail: BaseState.error(
-                  'No verification response received',
-                ),
-              ),
-            );
+            emit(state.copyWith(verifyEmail: BaseState.error('general')));
             return;
           }
 
@@ -139,7 +147,12 @@ class SettingsCubit extends Cubit<SettingsState> {
             state.copyWith(verifyEmail: BaseState.error(result.errorMessage)),
           );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('Verify email failed: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (isClosed) return;
+
       emit(state.copyWith(verifyEmail: BaseState.error(e.toString())));
     }
   }
@@ -151,61 +164,43 @@ class SettingsCubit extends Cubit<SettingsState> {
         normalizedMessage.contains('already confirmed');
   }
 
+  // This method must NOT call requestEmailConfirmationUseCase.
+  // That use case sends an email; it does not retrieve verification status.
+  //
+  // A real status check requires a read-only backend endpoint
+  // or a verified status property from the user's profile.
   Future<void> checkEmailVerificationStatus() async {
-    emit(state.copyWith(emailVerificationStatus: BaseState.loading()));
+    if (state.emailVerificationStatus.isLoading) return;
 
-    try {
-      final result = await _requestEmailConfirmationUseCase();
+    // Preserve the current status instead of sending another email request.
+    if (state.emailVerificationStatus.data != null) return;
 
-      switch (result) {
-        case SuccessResponse<RequestEmailConfirmationEntity>():
-          emit(
-            state.copyWith(
-              emailVerificationStatus: BaseState<bool>.success(false),
-            ),
-          );
-
-        case ErrorResponse<RequestEmailConfirmationEntity>():
-          final isVerified = _isEmailAlreadyConfirmed(result.errorMessage);
-
-          emit(
-            state.copyWith(
-              emailVerificationStatus: BaseState<bool>.success(isVerified),
-            ),
-          );
-      }
-    } catch (e) {
-      final isVerified = _isEmailAlreadyConfirmed(e.toString());
-
-      emit(
-        state.copyWith(
-          emailVerificationStatus: isVerified
-              ? BaseState<bool>.success(true)
-              : BaseState<bool>.error(e.toString()),
-        ),
-      );
-    }
+    emit(state.copyWith(emailVerificationStatus: BaseState<bool>.initial()));
   }
 
   // ==================== TWO FACTOR AUTHENTICATION ====================
 
-  // Load the saved 2FA status when opening Security & Privacy.
   Future<void> loadTwoFactorStatus() async {
+    if (state.twoFactorStatus.isLoading) return;
+
     emit(state.copyWith(twoFactorStatus: BaseState<bool>.loading()));
 
     try {
       final isEnabled = await _sessionService.getTwoFactorStatus();
 
+      if (isClosed) return;
+
       emit(state.copyWith(twoFactorStatus: BaseState<bool>.success(isEnabled)));
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('Failed to load 2FA status: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (isClosed) return;
 
       emit(state.copyWith(twoFactorStatus: BaseState<bool>.success(false)));
     }
   }
 
-  // Persist the status without treating a storage failure
-  // as a failure of the backend operation.
   Future<void> _saveTwoFactorStatus(bool isEnabled) async {
     try {
       await _sessionService.saveTwoFactorStatus(isEnabled);
@@ -215,6 +210,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> enableTwoFactor() async {
+    if (state.enableTwoFactor.isLoading) return;
+
     emit(
       state.copyWith(
         enableTwoFactor: BaseState<TwoFactorActionEntity>.loading(),
@@ -223,6 +220,8 @@ class SettingsCubit extends Cubit<SettingsState> {
 
     try {
       final result = await _enableTwoFactorUseCase();
+
+      if (isClosed) return;
 
       switch (result) {
         case SuccessResponse<TwoFactorActionEntity>():
@@ -241,6 +240,8 @@ class SettingsCubit extends Cubit<SettingsState> {
 
           await _saveTwoFactorStatus(true);
 
+          if (isClosed) return;
+
           emit(
             state.copyWith(
               enableTwoFactor: BaseState<TwoFactorActionEntity>.success(data),
@@ -255,6 +256,8 @@ class SettingsCubit extends Cubit<SettingsState> {
           if (normalizedMessage.contains('auth.twofactoralreadyenabled') ||
               normalizedMessage.contains('already enabled')) {
             await _saveTwoFactorStatus(true);
+
+            if (isClosed) return;
 
             emit(
               state.copyWith(
@@ -273,11 +276,19 @@ class SettingsCubit extends Cubit<SettingsState> {
             ),
           );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('Enable 2FA failed: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (isClosed) return;
+
       final errorMessage = e.toString().toLowerCase();
 
-      if (errorMessage.contains('already enabled')) {
+      if (errorMessage.contains('auth.twofactoralreadyenabled') ||
+          errorMessage.contains('already enabled')) {
         await _saveTwoFactorStatus(true);
+
+        if (isClosed) return;
 
         emit(
           state.copyWith(
@@ -297,6 +308,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> disableTwoFactor(String password) async {
+    if (state.disableTwoFactor.isLoading) return;
+
     emit(
       state.copyWith(
         disableTwoFactor: BaseState<TwoFactorActionEntity>.loading(),
@@ -307,6 +320,8 @@ class SettingsCubit extends Cubit<SettingsState> {
       final result = await _disableTwoFactorUseCase(
         TwoFactorDisableRequestEntity(password: password),
       );
+
+      if (isClosed) return;
 
       switch (result) {
         case SuccessResponse<TwoFactorActionEntity>():
@@ -326,6 +341,8 @@ class SettingsCubit extends Cubit<SettingsState> {
 
           await _saveTwoFactorStatus(false);
 
+          if (isClosed) return;
+
           emit(
             state.copyWith(
               disableTwoFactor: BaseState<TwoFactorActionEntity>.success(data),
@@ -342,7 +359,12 @@ class SettingsCubit extends Cubit<SettingsState> {
             ),
           );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('Disable 2FA failed: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (isClosed) return;
+
       emit(
         state.copyWith(
           disableTwoFactor: BaseState<TwoFactorActionEntity>.error(
@@ -363,24 +385,27 @@ class SettingsCubit extends Cubit<SettingsState> {
       ),
     );
   }
-  // ==================== LOGOUT ====================
 
   // ==================== LOGOUT ====================
 
   Future<void> logout() async {
+    if (state.logout.isLoading) return;
+
     emit(state.copyWith(logout: BaseState<void>.loading()));
 
     try {
-      // 1. Call logout API.
       await _logoutUseCase();
 
-      // 2. Clear local session.
       await _sessionService.clearSession();
 
-      // 3. Emit success.
+      if (isClosed) return;
+
       emit(state.copyWith(logout: BaseState<void>.success(null)));
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('Logout failed: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (isClosed) return;
 
       emit(state.copyWith(logout: BaseState<void>.error(e.toString())));
     }
