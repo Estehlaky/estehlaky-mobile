@@ -7,18 +7,18 @@ part 'register_user_model.g.dart';
 class RegisterUserModel {
   final String id;
   final String email;
-  final String phone;
+  final String? phone;
   final String fullName;
-  final String preferredLanguage;
-  final String theme;
+  final String? preferredLanguage;
+  final String? theme;
 
   const RegisterUserModel({
     required this.id,
     required this.email,
-    required this.phone,
+    this.phone,
     required this.fullName,
-    required this.preferredLanguage,
-    required this.theme,
+    this.preferredLanguage,
+    this.theme,
   });
 
   factory RegisterUserModel.fromJson(Map<String, dynamic> json) =>
@@ -30,10 +30,10 @@ class RegisterUserModel {
     return RegisterUserEntity(
       id: id,
       email: email,
-      phone: phone,
+      phone: phone ?? '',
       fullName: fullName,
-      preferredLanguage: preferredLanguage,
-      theme: theme,
+      preferredLanguage: preferredLanguage ?? 'ar',
+      theme: theme ?? 'System',
     );
   }
 }

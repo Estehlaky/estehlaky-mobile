@@ -78,6 +78,8 @@ class AuthRepositoryImpl implements AuthRepositories {
 
   // ==================== REGISTER ====================
 
+  // ==================== REGISTER ====================
+
   @override
   Future<BaseResponse<RegisterResponseEntity>> register(
     RegisterRequestEntity params,
@@ -95,19 +97,34 @@ class AuthRepositoryImpl implements AuthRepositories {
       );
 
       final responseModel = await _remoteDataSource.register(request);
+
       final registerEntity = responseModel.toEntity();
       final registerData = registerEntity.data;
 
-      if (registerData == null) {
+      // Validate API response.
+      if (!registerEntity.success || registerData == null) {
         return ErrorResponse<RegisterResponseEntity>(registerEntity.message);
       }
 
+      final accessToken = registerData.accessToken;
+      final user = registerData.user;
+
+      // Validate access token.
+      if (accessToken.trim().isEmpty || user.id.isEmpty) {
+        return ErrorResponse<RegisterResponseEntity>(
+          'Invalid registration response.',
+        );
+      }
+
+      // Save authenticated session.
       await _saveSession(
-        token: registerData.accessToken,
-        id: registerData.user.id,
-        email: registerData.user.email,
-        phone: registerData.user.phone,
-        fullName: registerData.user.fullName,
+        token: accessToken,
+        accessTokenExpiresAt: registerData.accessTokenExpiresAt,
+        refreshTokenExpiresAt: registerData.refreshTokenExpiresAt,
+        id: user.id,
+        email: user.email,
+        phone: user.phone,
+        fullName: user.fullName,
         twoFactorEnabled: false,
       );
 

@@ -7,16 +7,14 @@ part 'register_data_model.g.dart';
 @JsonSerializable()
 class RegisterDataModel {
   final String accessToken;
-  final DateTime accessTokenExpiresAt;
-  final String refreshToken;
-  final DateTime refreshTokenExpiresAt;
+  final DateTime? accessTokenExpiresAt;
+  final DateTime? refreshTokenExpiresAt;
   final RegisterUserModel user;
 
   const RegisterDataModel({
     required this.accessToken,
-    required this.accessTokenExpiresAt,
-    required this.refreshToken,
-    required this.refreshTokenExpiresAt,
+    this.accessTokenExpiresAt,
+    this.refreshTokenExpiresAt,
     required this.user,
   });
 
@@ -29,7 +27,6 @@ class RegisterDataModel {
     return RegisterDataEntity(
       accessToken: accessToken,
       accessTokenExpiresAt: accessTokenExpiresAt,
-      refreshToken: refreshToken,
       refreshTokenExpiresAt: refreshTokenExpiresAt,
       user: user.toEntity(),
     );

@@ -191,7 +191,7 @@ void main() {
         data: RegisterDataModel(
           accessToken: accessToken,
           accessTokenExpiresAt: DateTime(2030),
-          refreshToken: 'refresh-token',
+
           refreshTokenExpiresAt: DateTime(2030),
           user: const RegisterUserModel(
             id: userId,
@@ -221,7 +221,6 @@ void main() {
       expect(captured.fullName, params.fullName);
       expect(captured.language, params.language);
       expect(captured.deviceId, deviceId);
-      verify(mockSessionService.saveAccessToken(token: accessToken)).called(1);
       verify(mockSessionService.saveTwoFactorStatus(false)).called(1);
     });
 

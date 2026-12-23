@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 class RegisterUserEntity extends Equatable {
   final String id;
   final String email;
-  final String phone;
+  final String? phone;
   final String fullName;
   final String preferredLanguage;
   final String theme;
