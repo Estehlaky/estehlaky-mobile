@@ -21,4 +21,7 @@ abstract final class Endpoints {
 
   static const updateProfile = '/api/v1/me/profile';
   static const String logout = '/api/v1/auth/logout';
+
+  static const String getProfile = '/api/v1/me';
+  static const String changePassword = '/api/v1/auth/change-password';
 }

@@ -1,3 +1,4 @@
+import 'package:estehlaky/core/constant/endpoints.dart';
 import 'package:estehlaky/features/profile/data/models/profile_models/change_password_request_model.dart';
 import 'package:estehlaky/features/profile/data/models/profile_models/change_password_response_model.dart';
 import 'package:estehlaky/features/profile/data/models/profile_models/get_profile_response_model.dart';
@@ -15,15 +16,15 @@ abstract class ProfileApiClient {
   @factoryMethod
   factory ProfileApiClient(Dio dio) = _ProfileApiClient;
 
-  @GET('/api/v1/me')
+  @GET(Endpoints.getProfile)
   Future<GetProfileResponseModel> getProfile();
 
   // Keep your existing PUT endpoint.
-  @PUT('/api/v1/me/profile')
+  @PUT(Endpoints.updateProfile)
   Future<UpdateProfileResponseModel> updateProfile(
     @Body() UpdateProfileRequestModel request,
   );
-  @POST('/api/v1/auth/change-password')
+  @POST(Endpoints.changePassword)
   Future<ChangePasswordResponseModel> changePassword(
     @Body() ChangePasswordRequestModel request,
   );
